@@ -1,6 +1,6 @@
 # PROJECT STATUS — MindsEYE Geo Intelligence
 
-_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 8 complete_
+_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 9 complete_
 
 ## Phase tracker
 
@@ -14,7 +14,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 8 complete_
 | 6     | Smart parking, vehicles, payments                            | ✅ Core complete |
 | 7     | Visitors, staff, asset management                            | ✅ Core complete |
 | 8     | Malls, tenants, exhibitions, events                          | ✅ Core complete |
-| 9     | Security, incidents, restricted zones, emergency             | ⬜ Planned  |
+| 9     | Security, incidents, restricted zones, emergency             | ✅ Core complete |
 | 10    | AI analytics, footfall, crowd monitoring                     | ⬜ Planned  |
 | 11    | Advertising, subscriptions, billing, enterprise APIs         | ⬜ Planned  |
 | 12    | Full testing, security review, production deployment         | ⬜ Planned  |
@@ -114,6 +114,21 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 8 complete_
       exhibitor management)
 - [x] Fixed TypeORM `.take()`+joins `databaseName` crash in visitors,
       attendance, assets, tenants, events list queries (slice in JS now)
+- [x] **Phase 9 — Incidents:** `incidents` (type/severity/status lifecycle,
+      location, subjectRef for automated raises) + `incident_notes` timeline
+- [x] Incident status transitions stamp acknowledgedAt/By and
+      resolvedAt/By automatically; `incident.created|updated` WS broadcasts
+- [x] **Phase 9 — Restricted zones:** `restrictedLevel` + `restrictionNote`
+      on geofence zones; fresh zone entry via tracking pipeline auto-raises
+      a `restricted_access` incident (verified: badge_required → open
+      incident for device-test-01)
+- [x] **Phase 9 — Emergency alerts:** `emergency_alerts` (evacuation/
+      lockdown/fire/medical/security/weather, advisory/urgent/critical)
+      trigger → `alert.triggered` WS broadcast to org room; resolve flow
+- [x] New `emergency:read|write` permissions (admin, org/facility manager,
+      security officer)
+- [x] Web `/security` page: incident report/list/detail+notes, status
+      workflow, active-alert banner, alert trigger form
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -167,8 +182,15 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 8 complete_
 - [ ] Tenant portal / self-service, lease billing integration (Phase 11)
 - [ ] Exhibitor QR badges, load-in/load-out scheduling
 
-### Phase 9+ backlog
-- [ ] Incidents, restricted zones, emergency notifications
+### Phase 9 remaining (polish)
+- [ ] Push/SMS fan-out for emergency alerts (Expo push, Twilio/Arkesel)
+- [ ] Restricted-zone authorisation model (badge/role-based allow-list
+      instead of incident-on-entry)
+- [ ] Incident SLA timers, escalation rules, post-incident reports
+- [ ] Restricted zones on indoor (QR/BLE) pipeline too
+
+### Phase 10+ backlog
+- [ ] Footfall analytics, AI crowd monitoring
 - [ ] Footfall analytics, AI crowd monitoring
 - [ ] Subscription billing, enterprise API keys, hardware integrations
 - [ ] Persistent secure token storage on mobile (expo-secure-store)

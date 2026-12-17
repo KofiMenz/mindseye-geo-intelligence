@@ -84,6 +84,17 @@ export class CreateGeofenceZoneDto {
   @IsOptional()
   @IsObject()
   metadata?: Record<string, unknown>;
+
+  /** Restricted access level — entering raises a security incident. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  restrictedLevel?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  restrictionNote?: string;
 }
 
 export class UpdateGeofenceZoneDto extends CreateGeofenceZoneDto {}

@@ -88,6 +88,16 @@ export class GeofenceZone {
   @Column({ type: 'int', default: 0 })
   minDwellSeconds: number;
 
+  /**
+   * When set, entering this zone raises a security incident.
+   * e.g. 'staff_only', 'badge_required', 'emergency_only'.
+   */
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  restrictedLevel: string | null;
+
+  @Column({ type: 'varchar', length: 300, nullable: true })
+  restrictionNote: string | null;
+
   @Column({ type: 'jsonb', nullable: true })
   metadata: Record<string, unknown> | null;
 

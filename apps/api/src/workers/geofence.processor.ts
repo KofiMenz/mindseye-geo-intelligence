@@ -9,6 +9,7 @@ import { ZoneEvent } from '../database/entities/zone-event.entity';
 import { GeofenceZone } from '../database/entities/geofence-zone.entity';
 import { PresenceService } from '../presence/presence.service';
 import { EventsGateway } from '../events/events.gateway';
+import { SecurityService } from '../modules/security/security.service';
 import { EvaluatePointDto } from '../modules/geofences/geofences.dto';
 import type { IndoorJob } from '../modules/indoor/indoor.service';
 
@@ -34,6 +35,7 @@ export class GeofenceProcessor extends WorkerHost {
     private readonly zoneEvents: Repository<ZoneEvent>,
     @InjectRepository(GeofenceZone)
     private readonly zones: Repository<GeofenceZone>,
+    private readonly security: SecurityService,
   ) {
     super();
   }
@@ -168,6 +170,26 @@ export class GeofenceProcessor extends WorkerHost {
 
     for (const event of saved) {
       this.gateway.broadcast(orgId, 'zone.event', event);
+    }
+
+    // Restricted zones: every fresh entry raises a security incident.
+    if (entered.length) {
+      const restricted = await this.zones.find({
+        where: entered.map((id) => ({ id, orgId })),
+        select: ['id', 'facilityId', 'restrictedLevel', 'restrictionNote'],
+      });
+      for (const z of restricted) {
+        if (!z.restrictedLevel) continue;
+        await this.security.raiseSystemIncident(orgId, {
+          facilityId: z.facilityId,
+          zoneId: z.id,
+          subjectRef: subjectId,
+          restrictedLevel: z.restrictedLevel,
+          restrictionNote: z.restrictionNote,
+          latitude: point.latitude,
+          longitude: point.longitude,
+        });
+      }
     }
   }
 }

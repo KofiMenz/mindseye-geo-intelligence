@@ -26,6 +26,7 @@ geofencing, navigation and location intelligence.
 | `staff`      | Staff profiles + consent-based attendance check-in/out (Act 843)    |
 | `assets`     | Asset registry, location pings, status/custody changes, event trail |
 | `commerce`   | Mall tenants (units, leases) + facility events/exhibitions          |
+| `security`   | Incidents + notes, emergency alerts, restricted-zone auto-incidents  |
 | `audit`      | Immutable audit log per organisation                                 |
 | `health`     | Liveness probe                                                        |
 | `queue`      | BullMQ queues: `geofence-events`, `notifications`, `analytics`, `email` |
@@ -86,5 +87,7 @@ See root `.env.example`. Required: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`.
 - `GET|POST /assets`, `PATCH /assets/:id`, `GET /assets/:id/events`, `POST /assets/:id/location|status`
 - `GET|POST /tenants`, `PATCH /tenants/:id`
 - `GET|POST /events`, `PATCH /events/:id`, `GET|POST /events/:id/exhibitors`, `PATCH /events/:eid/exhibitors/:xid`
+- `GET|POST /incidents`, `PATCH /incidents/:id`, `POST /incidents/:id/notes`
+- `GET|POST /alerts`, `POST /alerts/:id/resolve`
 - `GET /audit-logs` (requires `audit:read`)
 - `GET /health`

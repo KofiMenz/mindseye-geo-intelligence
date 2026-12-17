@@ -28,6 +28,9 @@ geofencing, navigation and location intelligence.
 | `commerce`   | Mall tenants (units, leases) + facility events/exhibitions          |
 | `security`   | Incidents + notes, emergency alerts, restricted-zone auto-incidents  |
 | `analytics`  | Footfall buckets, crowd occupancy/risk, dwell times, CSV export      |
+| `billing`    | Subscription plans, org subscriptions, invoices, usage vs limits     |
+| `enterprise` | Hashed API keys (scopes/expiry/rotate) + `x-api-key` whoami          |
+| `promotions` | Location-based promos, consent-gated serving, engagement events      |
 | `audit`      | Immutable audit log per organisation                                 |
 | `health`     | Liveness probe                                                        |
 | `queue`      | BullMQ queues: `geofence-events`, `notifications`, `analytics`, `email` |
@@ -91,5 +94,8 @@ See root `.env.example`. Required: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`.
 - `GET|POST /incidents`, `PATCH /incidents/:id`, `POST /incidents/:id/notes`
 - `GET|POST /alerts`, `POST /alerts/:id/resolve`
 - `GET /analytics/summary`, `GET /analytics/footfall`, `GET /analytics/crowd`, `GET /analytics/dwell`, `GET /analytics/footfall/export` (CSV)
+- `GET /billing/plans|subscription|invoices|usage`, `POST /billing/subscribe|cancel`, `POST /billing/invoices/:id/pay`
+- `GET|POST /enterprise/keys`, `DELETE /enterprise/keys/:id`, `POST /enterprise/keys/:id/rotate`, `GET /enterprise/whoami` (x-api-key auth)
+- `GET|POST /promotions`, `PATCH /promotions/:id`, `GET /promotions/serve`, `POST /promotions/:id/events`, `GET /promotions/:id/stats`
 - `GET /audit-logs` (requires `audit:read`)
 - `GET /health`

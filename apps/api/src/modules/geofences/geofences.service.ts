@@ -9,6 +9,7 @@ import { GeofenceZone } from '../../database/entities/geofence-zone.entity';
 import { ZoneEvent } from '../../database/entities/zone-event.entity';
 import { Facility } from '../../database/entities/facility.entity';
 import { CreateGeofenceZoneDto, EvaluatePointDto, UpdateGeofenceZoneDto } from './geofences.dto';
+import { BillingService } from '../billing/billing.service';
 
 interface ZoneHit {
   zoneId: string;
@@ -27,6 +28,7 @@ export class GeofencesService {
     private readonly events: Repository<ZoneEvent>,
     @InjectRepository(Facility)
     private readonly facilities: Repository<Facility>,
+    private readonly billing: BillingService,
   ) {}
 
   // ── CRUD ──────────────────────────────────────────────────
@@ -49,6 +51,7 @@ export class GeofencesService {
     });
     if (!facility) throw new NotFoundException('Facility not found');
     this.validateGeometry(dto);
+    await this.billing.assertCapacity(orgId, 'zones');
     return this.zones.save(
       this.zones.create({ ...dto, orgId, facilityId }),
     );

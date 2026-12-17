@@ -1,6 +1,6 @@
 # PROJECT STATUS — MindsEYE Geo Intelligence
 
-_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 10 complete_
+_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 11 complete_
 
 ## Phase tracker
 
@@ -16,7 +16,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 10 complete_
 | 8     | Malls, tenants, exhibitions, events                          | ✅ Core complete |
 | 9     | Security, incidents, restricted zones, emergency             | ✅ Core complete |
 | 10    | AI analytics, footfall, crowd monitoring                     | ✅ Core complete |
-| 11    | Advertising, subscriptions, billing, enterprise APIs         | ⬜ Planned  |
+| 11    | Advertising, subscriptions, billing, enterprise APIs         | ✅ Core complete |
 | 12    | Full testing, security review, production deployment         | ⬜ Planned  |
 
 ## Completed in Phase 1–3 foundation
@@ -147,6 +147,32 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 10 complete_
       table, dwell table, facility/range/bucket filters, CSV export
 - [x] Verified live: summary/footfall/crowd/dwell all 200, CSV export
       returns real rows
+- [x] **Phase 11 — Billing:** `subscription_plans` catalogue (starter/
+      growth/enterprise, seeded on boot), `subscriptions` (trialing→active
+      lifecycle), `subscription_invoices`
+- [x] `POST /billing/subscribe` creates sub + open invoice; `POST
+      /billing/invoices/:id/pay` settles via provider ref and activates;
+      `POST /billing/cancel`; `GET /billing/plans|subscription|invoices|usage`
+- [x] **Plan limits enforced**: `assertCapacity` blocks facility/user/zone
+      creation over plan limits (verified: starter 1-facility cap → 400;
+      upgrade to growth → creation succeeds)
+- [x] **Phase 11 — Enterprise APIs:** `api_keys` (SHA-256 hashed, prefix
+      display, scopes validated against shared PERMISSIONS, expiry,
+      revoke/rotate; plaintext shown once)
+- [x] `GET /enterprise/whoami` — `@Public` machine endpoint authenticating
+      via `x-api-key` header → org + plan + scopes (verified: valid key
+      200, revoked/bogus 401)
+- [x] New `billing:read|write`, `promotions:read|write`,
+      `enterprise:read|write` permissions in shared role map
+- [x] **Phase 11 — Promotions:** `promotions` (facility/zone targeting,
+      schedule window, draft→active→paused lifecycle, audience
+      all|consented) + `promotion_events` (impression/click/redeem)
+- [x] `GET /promotions/serve` — zone-radius haversine check + latest
+      `marketing` consent record gate (verified: inside-zone+consent →
+      served, outside-zone → empty, consent revoked → empty)
+- [x] Web `/billing` page (plans, usage bars, invoices, API key manager)
+      and `/promotions` page (create form, lifecycle controls, engagement
+      stats)
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -154,7 +180,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 10 complete_
 - [x] App shell: sidebar navigation, header, role display
 - [x] Pages: Overview dashboard, Facilities, Geofences, Live Events, Navigate,
       Parking, Visitors, Staff, Assets, Tenants, Events, Security, Analytics,
-      Users & Roles, Audit Log
+      Promotions, Billing, Users & Roles, Audit Log
 
 ### Mobile (`apps/mobile` — Expo + Expo Router)
 - [x] Login/register screens
@@ -217,11 +243,20 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 10 complete_
 - [ ] Export formats beyond CSV (PDF/PPTX dashboards)
 - [ ] Anomaly detection on footfall series, forecast endpoints
 
-### Phase 11+ backlog
-- [ ] Subscription billing, enterprise API keys, hardware integrations
-- [ ] Persistent secure token storage on mobile (expo-secure-store)
+### Phase 11 remaining (polish)
+- [ ] Live payment gateway (Paystack/MTN MoMo/Stripe) — invoice settle
+      endpoint accepts provider refs but does not charge yet
+- [ ] Recurring billing cycle (period rollover job, dunning/past_due)
+- [ ] Proration on mid-cycle plan changes
+- [ ] API-key-authenticated access to data endpoints (currently only
+      `/enterprise/whoami` accepts `x-api-key`)
+- [ ] Promotion payout/attribution to tenants, sponsored-placement auctions
+- [ ] Webhook delivery for subscription/payment events
+
+### Phase 12+ backlog
 - [ ] E2E tests (Playwright / Maestro), load tests
 - [ ] Production deployment pipeline (staging → production)
+- [ ] Security review pass (rate limiting, secret rotation, dependency audit)
 
 ## Build & test status
 
@@ -247,6 +282,4 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 10 complete_
 
 ## Next steps
 
-1. Phase 11: subscriptions/billing + payment gateway integration,
-   advertising/promotions, enterprise APIs.
-2. Phase 12: Playwright/Maestro E2E, security review, deploy pipeline.
+1. Phase 12: Playwright/Maestro E2E, security review, deploy pipeline.

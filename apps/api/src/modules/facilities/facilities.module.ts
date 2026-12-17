@@ -9,9 +9,13 @@ import { FacilitiesController } from './facilities.controller';
 import { BuildingsController } from './buildings.controller';
 import { FloorsController } from './floors.controller';
 import { SpacesController } from './spaces.controller';
+import { BillingModule } from '../billing/billing.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Facility, Building, Floor, Space])],
+  imports: [
+    TypeOrmModule.forFeature([Facility, Building, Floor, Space]),
+    BillingModule,
+  ],
   providers: [FacilitiesService],
   controllers: [
     FacilitiesController,

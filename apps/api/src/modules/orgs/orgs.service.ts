@@ -12,6 +12,7 @@ import { Organisation } from '../../database/entities/organisation.entity';
 import { User } from '../../database/entities/user.entity';
 import { AuthenticatedUser } from '../../common/types/authenticated-user';
 import { UpdateOrgDto } from './orgs.dto';
+import { BillingService } from '../billing/billing.service';
 
 @Injectable()
 export class OrgsService {
@@ -20,6 +21,7 @@ export class OrgsService {
     private readonly orgs: Repository<Organisation>,
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly config: ConfigService,
+    private readonly billing: BillingService,
   ) {}
 
   findById(id: string) {
@@ -66,6 +68,7 @@ export class OrgsService {
     const email = dto.email.toLowerCase().trim();
     const existing = await this.users.findOne({ where: { email } });
     if (existing) throw new BadRequestException('Email already registered');
+    await this.billing.assertCapacity(orgId, 'users');
     const rounds = this.config.get<number>('app.bcryptRounds') ?? 12;
     const user = await this.users.save(
       this.users.create({

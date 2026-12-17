@@ -18,6 +18,8 @@ const NAV = [
   { href: '/events', label: 'Events', icon: 'E' },
   { href: '/security', label: 'Security', icon: '!' },
   { href: '/analytics', label: 'Analytics', icon: 'A' },
+  { href: '/promotions', label: 'Promotions', icon: 'P' },
+  { href: '/billing', label: 'Billing', icon: '$' },
   { href: '/zone-events', label: 'Live Events', icon: '≋' },
   { href: '/users', label: 'Users & Roles', icon: '◉' },
   { href: '/audit', label: 'Audit Log', icon: '≡' },

@@ -9,6 +9,7 @@ import { Facility } from '../../database/entities/facility.entity';
 import { Building } from '../../database/entities/building.entity';
 import { Floor } from '../../database/entities/floor.entity';
 import { Space } from '../../database/entities/space.entity';
+import { BillingService } from '../billing/billing.service';
 import {
   CreateBuildingDto,
   CreateFacilityDto,
@@ -26,6 +27,7 @@ export class FacilitiesService {
     @InjectRepository(Building) private readonly buildings: Repository<Building>,
     @InjectRepository(Floor) private readonly floors: Repository<Floor>,
     @InjectRepository(Space) private readonly spaces: Repository<Space>,
+    private readonly billing: BillingService,
   ) {}
 
   // ── Facilities ────────────────────────────────────────────
@@ -44,7 +46,8 @@ export class FacilitiesService {
     });
   }
 
-  createFacility(orgId: string, dto: CreateFacilityDto) {
+  async createFacility(orgId: string, dto: CreateFacilityDto) {
+    await this.billing.assertCapacity(orgId, 'facilities');
     return this.facilities.save(this.facilities.create({ ...dto, orgId }));
   }
 

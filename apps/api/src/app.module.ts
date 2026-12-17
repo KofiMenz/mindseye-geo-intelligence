@@ -24,6 +24,9 @@ import { AssetsModule } from './modules/assets/assets.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
 import { SecurityModule } from './modules/security/security.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { BillingModule } from './modules/billing/billing.module';
+import { EnterpriseModule } from './modules/enterprise/enterprise.module';
+import { PromotionsModule } from './modules/promotions/promotions.module';
 import { EventsModule } from './events/events.module';
 
 @Module({
@@ -48,6 +51,9 @@ import { EventsModule } from './events/events.module';
     CommerceModule,
     SecurityModule,
     AnalyticsModule,
+    BillingModule,
+    EnterpriseModule,
+    PromotionsModule,
     AuditModule,
     HealthModule,
     QueueModule,

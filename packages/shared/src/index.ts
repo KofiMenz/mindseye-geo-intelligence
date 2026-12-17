@@ -54,6 +54,10 @@ export const PERMISSIONS = [
   'analytics:export',
   'billing:read',
   'billing:write',
+  'promotions:read',
+  'promotions:write',
+  'enterprise:read',
+  'enterprise:write',
   'audit:read',
 ] as const;
 
@@ -87,6 +91,12 @@ export const ROLE_PERMISSIONS: Record<RoleName, Permission[]> = {
     'emergency:write',
     'analytics:read',
     'analytics:export',
+    'billing:read',
+    'billing:write',
+    'promotions:read',
+    'promotions:write',
+    'enterprise:read',
+    'enterprise:write',
     'audit:read',
   ],
   facility_manager: [
@@ -111,6 +121,8 @@ export const ROLE_PERMISSIONS: Record<RoleName, Permission[]> = {
     'emergency:read',
     'emergency:write',
     'analytics:read',
+    'promotions:read',
+    'promotions:write',
   ],
   security_officer: [
     'facilities:read',
@@ -132,6 +144,7 @@ export const ROLE_PERMISSIONS: Record<RoleName, Permission[]> = {
     'events:read',
     'analytics:read',
     'analytics:export',
+    'promotions:read',
     'parking:read',
     'tenants:read',
   ],

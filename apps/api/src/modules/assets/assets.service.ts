@@ -68,15 +68,14 @@ export class AssetsService {
       .leftJoinAndSelect('a.custodian', 'custodian')
       .leftJoinAndSelect('a.space', 'space')
       .where('a."orgId" = :orgId', { orgId })
-      .orderBy('a."createdAt"', 'DESC')
-      .take(Math.min(filters.take ?? 100, 500));
+      .orderBy('a."createdAt"', 'DESC');
     if (filters.facilityId) qb.andWhere('a."facilityId" = :fid', { fid: filters.facilityId });
     if (filters.status) qb.andWhere('a.status = :st', { st: filters.status });
     if (filters.category) qb.andWhere('a.category = :cat', { cat: filters.category });
     if (filters.q) {
       qb.andWhere('(a.name ILIKE :q OR a."assetTag" ILIKE :q)', { q: `%${filters.q}%` });
     }
-    return qb.getMany();
+    return qb.getMany().then((rows) => rows.slice(0, Math.min(filters.take ?? 100, 500)));
   }
 
   async findOne(orgId: string, id: string) {

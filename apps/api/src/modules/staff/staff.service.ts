@@ -153,14 +153,14 @@ export class StaffService {
       .leftJoinAndSelect('r.user', 'user')
       .leftJoinAndSelect('r.facility', 'facility')
       .where('r."orgId" = :orgId', { orgId })
-      .orderBy('r."checkedInAt"', 'DESC')
-      .take(Math.min(Number(q.take ?? 100), 500));
+      .orderBy('r."checkedInAt"', 'DESC');
 
     if (effectiveUserId) qb.andWhere('r."userId" = :uid', { uid: effectiveUserId });
     if (q.facilityId) qb.andWhere('r."facilityId" = :fid', { fid: q.facilityId });
     if (q.from) qb.andWhere('r."checkedInAt" >= :from', { from: new Date(q.from) });
     if (q.to) qb.andWhere('r."checkedInAt" <= :to', { to: new Date(q.to) });
-    return qb.getMany();
+    const rows = await qb.getMany();
+    return rows.slice(0, Math.min(Number(q.take ?? 100), 500));
   }
 
   private async hasAttendanceConsent(userId: string) {

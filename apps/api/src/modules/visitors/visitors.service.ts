@@ -42,7 +42,7 @@ export class VisitorsService {
     return this.visitors.save(visitor);
   }
 
-  findAll(
+  async findAll(
     orgId: string,
     filters: { facilityId?: string; status?: string; take?: number; q?: string },
   ) {
@@ -51,8 +51,7 @@ export class VisitorsService {
       .leftJoinAndSelect('v.facility', 'facility')
       .leftJoinAndSelect('v.host', 'host')
       .where('v."orgId" = :orgId', { orgId })
-      .orderBy('v."createdAt"', 'DESC')
-      .take(Math.min(filters.take ?? 100, 500));
+      .orderBy('v."createdAt"', 'DESC');
     if (filters.facilityId) qb.andWhere('v."facilityId" = :fid', { fid: filters.facilityId });
     if (filters.status && (VISITOR_STATUSES as readonly string[]).includes(filters.status)) {
       qb.andWhere('v.status = :st', { st: filters.status });
@@ -60,7 +59,8 @@ export class VisitorsService {
     if (filters.q) {
       qb.andWhere('(v."fullName" ILIKE :q OR v.phone ILIKE :q)', { q: `%${filters.q}%` });
     }
-    return qb.getMany();
+    const rows = await qb.getMany();
+    return rows.slice(0, Math.min(filters.take ?? 100, 500));
   }
 
   async findOne(orgId: string, id: string) {

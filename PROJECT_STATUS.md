@@ -1,6 +1,6 @@
 # PROJECT STATUS — MindsEYE Geo Intelligence
 
-_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 7 complete_
+_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 8 complete_
 
 ## Phase tracker
 
@@ -13,7 +13,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 7 complete_
 | 5     | Indoor & outdoor navigation                                  | ✅ Core complete |
 | 6     | Smart parking, vehicles, payments                            | ✅ Core complete |
 | 7     | Visitors, staff, asset management                            | ✅ Core complete |
-| 8     | Malls, tenants, exhibitions, events                          | ⬜ Planned  |
+| 8     | Malls, tenants, exhibitions, events                          | ✅ Core complete |
 | 9     | Security, incidents, restricted zones, emergency             | ⬜ Planned  |
 | 10    | AI analytics, footfall, crowd monitoring                     | ⬜ Planned  |
 | 11    | Advertising, subscriptions, billing, enterprise APIs         | ⬜ Planned  |
@@ -102,6 +102,18 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 7 complete_
       `lost_found` event type), custody changes all logged as events
 - [x] Web `/staff` + `/assets` pages; fixed latent `ConsentDto.granted`
       whitelist bug (missing @IsBoolean)
+- [x] **Phase 8 — Tenants:** `tenants` entity (unit, category, contact,
+      lease dates, monthly rent, optional space mapping, status lifecycle
+      pending→active/suspended/vacant); new `tenants:read|write` permissions
+- [x] **Phase 8 — Events:** `facility_events` (exhibition/trade_fair/
+      conference/concert/sports/promotion, draft→published→completed/
+      cancelled, expected visitors, venue) + `exhibitors` (booth, optional
+      tenant link, applied→confirmed→checked_in)
+- [x] `GET /events?upcoming=true` filter; tenant↔exhibitor linking verified
+- [x] Web `/tenants` + `/events` pages (registration forms, status controls,
+      exhibitor management)
+- [x] Fixed TypeORM `.take()`+joins `databaseName` crash in visitors,
+      attendance, assets, tenants, events list queries (slice in JS now)
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -149,8 +161,14 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 7 complete_
 - [ ] Attendance reports/export, shift scheduling
 - [ ] Asset QR/NFC checkpoint scanning integration
 
-### Phase 8+ backlog
-- [ ] Tenants, exhibitions, events, incidents
+### Phase 8 remaining (polish)
+- [ ] Floor-plan visualisation of tenant units (space geometry exists)
+- [ ] Event footfall integration (tie expected vs actual zone events — Phase 10)
+- [ ] Tenant portal / self-service, lease billing integration (Phase 11)
+- [ ] Exhibitor QR badges, load-in/load-out scheduling
+
+### Phase 9+ backlog
+- [ ] Incidents, restricted zones, emergency notifications
 - [ ] Footfall analytics, AI crowd monitoring
 - [ ] Subscription billing, enterprise API keys, hardware integrations
 - [ ] Persistent secure token storage on mobile (expo-secure-store)

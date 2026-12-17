@@ -21,6 +21,7 @@ import { ParkingModule } from './modules/parking/parking.module';
 import { VisitorsModule } from './modules/visitors/visitors.module';
 import { StaffModule } from './modules/staff/staff.module';
 import { AssetsModule } from './modules/assets/assets.module';
+import { CommerceModule } from './modules/commerce/commerce.module';
 import { EventsModule } from './events/events.module';
 
 @Module({
@@ -42,6 +43,7 @@ import { EventsModule } from './events/events.module';
     VisitorsModule,
     StaffModule,
     AssetsModule,
+    CommerceModule,
     AuditModule,
     HealthModule,
     QueueModule,

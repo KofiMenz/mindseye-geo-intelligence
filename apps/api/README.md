@@ -22,6 +22,9 @@ geofencing, navigation and location intelligence.
 | `positioning`| QR/BLE/Wi-Fi/UWB beacon registry, sighting ingestion, QR check-in, fingerprinting MVP |
 | `navigation` | `nav_edges` graph over spaces + Dijkstra routing (indoor + outdoor estimate) |
 | `parking`    | Bays, vehicles, sessions (auto bay-assign, hourly fee calc), payment records |
+| `visitors`   | Visitor pre-registration, QR passes, check-in/out lifecycle         |
+| `staff`      | Staff profiles + consent-based attendance check-in/out (Act 843)    |
+| `assets`     | Asset registry, location pings, status/custody changes, event trail |
 | `audit`      | Immutable audit log per organisation                                 |
 | `health`     | Liveness probe                                                        |
 | `queue`      | BullMQ queues: `geofence-events`, `notifications`, `analytics`, `email` |
@@ -76,5 +79,9 @@ See root `.env.example`. Required: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`.
 - `GET|POST /facilities/:fid/parking/bays`, `GET /facilities/:fid/parking/availability`
 - `GET|POST /parking/vehicles`
 - `POST /parking/sessions/start`, `POST /parking/sessions/:id/end`, `GET /parking/sessions`
+- `GET|POST /visitors`, `PATCH /visitors/:id`, `POST /visitors/:id/check-in|check-out|cancel`, `POST /visitors/check-in-qr`
+- `GET /staff`, `GET|PUT /staff/:userId/profile`, `GET /staff/:userId/attendance-consent`
+- `POST /attendance/check-in|check-out`, `GET /attendance`
+- `GET|POST /assets`, `PATCH /assets/:id`, `GET /assets/:id/events`, `POST /assets/:id/location|status`
 - `GET /audit-logs` (requires `audit:read`)
 - `GET /health`

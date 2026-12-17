@@ -18,6 +18,9 @@ import { WorkersModule } from './workers/workers.module';
 import { IndoorModule } from './modules/indoor/indoor.module';
 import { NavigationModule } from './modules/navigation/navigation.module';
 import { ParkingModule } from './modules/parking/parking.module';
+import { VisitorsModule } from './modules/visitors/visitors.module';
+import { StaffModule } from './modules/staff/staff.module';
+import { AssetsModule } from './modules/assets/assets.module';
 import { EventsModule } from './events/events.module';
 
 @Module({
@@ -36,6 +39,9 @@ import { EventsModule } from './events/events.module';
     IndoorModule,
     NavigationModule,
     ParkingModule,
+    VisitorsModule,
+    StaffModule,
+    AssetsModule,
     AuditModule,
     HealthModule,
     QueueModule,

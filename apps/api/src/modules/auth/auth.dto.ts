@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsEmail,
   IsOptional,
   IsString,
@@ -60,6 +61,7 @@ export class ConsentDto {
   @MaxLength(60)
   purpose: string;
 
+  @IsBoolean()
   granted: boolean;
 
   @IsString()

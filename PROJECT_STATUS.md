@@ -1,6 +1,6 @@
 # PROJECT STATUS — MindsEYE Geo Intelligence
 
-_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 6 complete_
+_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 7 complete_
 
 ## Phase tracker
 
@@ -12,7 +12,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 6 complete_
 | 4     | Indoor positioning (QR/BLE/Wi-Fi, optional UWB)              | ✅ Core complete |
 | 5     | Indoor & outdoor navigation                                  | ✅ Core complete |
 | 6     | Smart parking, vehicles, payments                            | ✅ Core complete |
-| 7     | Visitors, staff, asset management                            | ⬜ Planned  |
+| 7     | Visitors, staff, asset management                            | ✅ Core complete |
 | 8     | Malls, tenants, exhibitions, events                          | ⬜ Planned  |
 | 9     | Security, incidents, restricted zones, emergency             | ⬜ Planned  |
 | 10    | AI analytics, footfall, crowd monitoring                     | ⬜ Planned  |
@@ -80,6 +80,28 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 6 complete_
       occupancy rate; `GET /parking/sessions` org-scoped list
 - [x] Web `/parking` page: availability cards, bay grid, start/end session
 - [x] Mobile Parking tab rewritten: real availability + start/end session
+- [x] **Phase 7 — Visitors:** `visitors` entity (contact, ID, host, purpose,
+      expected time, unique `qrToken` pass, privacy consent flag)
+- [x] Visitor lifecycle: register → `expected` → QR/manual check-in →
+      `checked_in` → check-out (verified live end-to-end)
+- [x] `POST /visitors/check-in-qr` resolves scanned pass token → check-in
+- [x] Web `/visitors` page: registration form, status filters, directory,
+      check-in/out/cancel actions
+- [x] **Phase 7 — Staff & attendance:** `staff_profiles` (employeeId,
+      department, position) + `attendance_records`
+- [x] `POST /attendance/check-in|check-out` — self-service, one open record
+      per user, **requires granted `attendance_tracking` consent record**
+      (Act 843; consentRecordId stored on each record)
+- [x] `GET /attendance` — staff see own records only; `users:read` holders
+      see org-wide with filters (verified: consent→check-in→double-check-in
+      blocked→check-out)
+- [x] New permissions `attendance:read|write` in shared role map
+- [x] **Phase 7 — Assets:** `assets` (tag, category, custodian, space,
+      last location) + `asset_events` audit trail
+- [x] `POST /assets/:id/location` pings, `/status` transitions (lost→
+      `lost_found` event type), custody changes all logged as events
+- [x] Web `/staff` + `/assets` pages; fixed latent `ConsentDto.granted`
+      whitelist bug (missing @IsBoolean)
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -120,8 +142,15 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 6 complete_
 - [ ] Bay reservation flow, EV charging sessions, barrier/ANPR hardware hooks
 - [ ] Receipt/invoice generation, VAT handling
 
-### Phase 7+ backlog
-- [ ] Visitors, staff attendance, assets, tenants, incidents
+### Phase 7 remaining (polish)
+- [ ] QR pass rendering/printing for visitors (token exists; no QR image yet)
+- [ ] BLE/Wi-Fi tag ingestion into asset location updates (endpoint ready)
+- [ ] Staff invite flow that assigns `staff` role + profile in one step
+- [ ] Attendance reports/export, shift scheduling
+- [ ] Asset QR/NFC checkpoint scanning integration
+
+### Phase 8+ backlog
+- [ ] Tenants, exhibitions, events, incidents
 - [ ] Footfall analytics, AI crowd monitoring
 - [ ] Subscription billing, enterprise API keys, hardware integrations
 - [ ] Persistent secure token storage on mobile (expo-secure-store)

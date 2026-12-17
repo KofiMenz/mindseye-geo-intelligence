@@ -1,6 +1,6 @@
 # PROJECT STATUS — MindsEYE Geo Intelligence
 
-_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
+_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 6 complete_
 
 ## Phase tracker
 
@@ -11,7 +11,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 | 3     | Outdoor GPS geofencing + real-time event processing          | ✅ Complete |
 | 4     | Indoor positioning (QR/BLE/Wi-Fi, optional UWB)              | ✅ Core complete |
 | 5     | Indoor & outdoor navigation                                  | ✅ Core complete |
-| 6     | Smart parking, vehicles, payments                            | ⬜ Planned  |
+| 6     | Smart parking, vehicles, payments                            | ✅ Core complete |
 | 7     | Visitors, staff, asset management                            | ⬜ Planned  |
 | 8     | Malls, tenants, exhibitions, events                          | ⬜ Planned  |
 | 9     | Security, incidents, restricted zones, emergency             | ⬜ Planned  |
@@ -66,6 +66,20 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
       (road-network routing deferred to Phase 11 provider integration)
 - [x] `GET /facilities/:fid/nav/spaces|edges` for route planners
 - [x] Web `/navigate` page: facility → from/to space → step list
+- [x] **Phase 6:** `parking_bays` (code, zone, EV/accessible flags, status),
+      `vehicles` (plate, make/model/colour), `parking_sessions` (entry
+      method, startedAt/endedAt, fee), `payments` records
+- [x] `parkingHourlyRate` (GHS/hour) on facilities
+- [x] `POST /parking/sessions/start` — auto-assigns first available bay,
+      registers vehicle on first use (verified: GR-1234-25 → bay A1)
+- [x] `POST /parking/sessions/:id/end` — duration×rate fee calc, bay freed,
+      payment row created: `manual`/`pending` for cash, `provider`/`succeeded`
+      when `paymentRef` supplied (verified: GHS 0.16 & 0.03 fees, mtn_momo
+      MM-REF-001)
+- [x] `GET /facilities/:fid/parking/availability` live bay counts +
+      occupancy rate; `GET /parking/sessions` org-scoped list
+- [x] Web `/parking` page: availability cards, bay grid, start/end session
+- [x] Mobile Parking tab rewritten: real availability + start/end session
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -100,8 +114,13 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 - [ ] Mobile turn-by-turn UI + live rerouting on position updates
 - [ ] Route sharing / deep links
 
-### Phase 6+ backlog
-- [ ] Parking sessions, vehicles, payments (Paystack/Stripe)
+### Phase 6 remaining (polish)
+- [ ] Payment gateway integration (Paystack/MTN MoMo/Stripe) — records exist,
+      no live charge yet
+- [ ] Bay reservation flow, EV charging sessions, barrier/ANPR hardware hooks
+- [ ] Receipt/invoice generation, VAT handling
+
+### Phase 7+ backlog
 - [ ] Visitors, staff attendance, assets, tenants, incidents
 - [ ] Footfall analytics, AI crowd monitoring
 - [ ] Subscription billing, enterprise API keys, hardware integrations
@@ -125,13 +144,17 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 
 - Indoor QR/BLE/Wi-Fi/UWB positioning: schema supports anchors; ingestion
   endpoints land in Phase 4.
-- Payment provider: not yet integrated (Phase 6/11).
+- Parking: session/fee/payment-record pipeline done; live payment gateway
+  not yet integrated (Phase 6 polish / Phase 11).
 - Map rendering: web dashboard lists facilities; interactive maps land in
   Phase 5.
 - Mobile session persistence is in-memory until `expo-secure-store` is added.
 
 ## Next steps
 
-1. Complete Phase 3: BullMQ geofence evaluation worker + WebSocket broadcast.
-2. Phase 4: indoor positioning ingestion (QR scan events, BLE/Wi-Fi beacons).
-3. Add Playwright E2E suite for auth + facility flows.
+1. Phase 7: visitors (QR check-in), staff attendance, asset tracking.
+2. Phase 8: tenants, exhibitions, events.
+3. Phase 9: incidents, restricted zones, emergency notifications.
+4. Phase 10: footfall analytics on zone events + positioning sightings.
+5. Phase 11: subscriptions/billing + payment gateway integration.
+6. Phase 12: Playwright/Maestro E2E, security review, deploy pipeline.

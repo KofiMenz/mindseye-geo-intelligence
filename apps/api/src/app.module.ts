@@ -17,6 +17,7 @@ import { PresenceModule } from './presence/presence.module';
 import { WorkersModule } from './workers/workers.module';
 import { IndoorModule } from './modules/indoor/indoor.module';
 import { NavigationModule } from './modules/navigation/navigation.module';
+import { ParkingModule } from './modules/parking/parking.module';
 import { EventsModule } from './events/events.module';
 
 @Module({
@@ -34,6 +35,7 @@ import { EventsModule } from './events/events.module';
     GeofencesModule,
     IndoorModule,
     NavigationModule,
+    ParkingModule,
     AuditModule,
     HealthModule,
     QueueModule,

@@ -108,6 +108,11 @@ export class UpdateFacilityDto {
   timezone?: string;
 
   @IsOptional()
+  @IsNumber()
+  @Min(0)
+  parkingHourlyRate?: number;
+
+  @IsOptional()
   @IsBoolean()
   isActive?: boolean;
 }

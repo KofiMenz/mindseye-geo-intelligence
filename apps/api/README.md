@@ -11,7 +11,7 @@ geofencing, navigation and location intelligence.
 - Socket.IO WebSocket gateway (`/events` namespace, org-scoped rooms)
 - JWT access tokens + rotating refresh tokens (bcrypt-hashed at rest)
 
-## Modules (Phase 1)
+## Modules
 
 | Module       | Responsibility                                                        |
 | ------------ | --------------------------------------------------------------------- |
@@ -19,6 +19,9 @@ geofencing, navigation and location intelligence.
 | `orgs`       | Organisation profile + tenant-scoped user management (invite, activate/deactivate) |
 | `facilities` | Facility → Building → Floor → Space hierarchy, tenant-scoped CRUD     |
 | `geofences`  | Zone CRUD + PostGIS `ST_DWithin` evaluation (circular outdoor zones) + zone events |
+| `positioning`| QR/BLE/Wi-Fi/UWB beacon registry, sighting ingestion, QR check-in, fingerprinting MVP |
+| `navigation` | `nav_edges` graph over spaces + Dijkstra routing (indoor + outdoor estimate) |
+| `parking`    | Bays, vehicles, sessions (auto bay-assign, hourly fee calc), payment records |
 | `audit`      | Immutable audit log per organisation                                 |
 | `health`     | Liveness probe                                                        |
 | `queue`      | BullMQ queues: `geofence-events`, `notifications`, `analytics`, `email` |
@@ -40,7 +43,7 @@ administrators (future) will use a separate guard.
 ## Scripts
 
 ```bash
-npm run start:dev      # tsx watch
+npm run start:dev      # ts-node (tsx/esbuild can't emit NestJS decorator metadata)
 npm run build          # tsc → dist/
 npm test               # jest unit tests
 npm run migration:run  # apply TypeORM migrations
@@ -68,5 +71,10 @@ See root `.env.example`. Required: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`.
 - `GET|POST /facilities/:fid/beacons`, `PATCH|DELETE /beacons/:id` (QR/BLE/Wi-Fi/UWB anchors)
 - `POST /positioning/report` (batch beacon sightings → zone resolution → events)
 - `POST /positioning/qr-checkin`, `GET /positioning/events`
+- `POST /nav/route`, `POST /nav/route/outdoor`
+- `GET /facilities/:fid/nav/spaces|edges`
+- `GET|POST /facilities/:fid/parking/bays`, `GET /facilities/:fid/parking/availability`
+- `GET|POST /parking/vehicles`
+- `POST /parking/sessions/start`, `POST /parking/sessions/:id/end`, `GET /parking/sessions`
 - `GET /audit-logs` (requires `audit:read`)
 - `GET /health`

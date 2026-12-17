@@ -53,6 +53,10 @@ export class Facility {
   @Column({ type: 'varchar', length: 60, default: 'Africa/Accra' })
   timezone: string;
 
+  /** Parking tariff in GHS per hour; null = free/undefined. */
+  @Column({ type: 'double precision', nullable: true })
+  parkingHourlyRate: number | null;
+
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
 

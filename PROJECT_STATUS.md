@@ -1,0 +1,104 @@
+# PROJECT STATUS — MindsEYE Geo Intelligence
+
+_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
+
+## Phase tracker
+
+| Phase | Scope                                                        | Status      |
+| ----- | ------------------------------------------------------------ | ----------- |
+| 1     | Foundation: monorepo, DB, auth, tenancy, initial interfaces  | ✅ Complete |
+| 2     | Multi-tenancy, orgs, users, roles, facility management       | ✅ Complete |
+| 3     | Outdoor GPS geofencing + real-time event processing          | 🔶 Partial  |
+| 4     | Indoor positioning (QR/BLE/Wi-Fi, optional UWB)              | ⬜ Planned  |
+| 5     | Indoor & outdoor navigation                                  | ⬜ Planned  |
+| 6     | Smart parking, vehicles, payments                            | ⬜ Planned  |
+| 7     | Visitors, staff, asset management                            | ⬜ Planned  |
+| 8     | Malls, tenants, exhibitions, events                          | ⬜ Planned  |
+| 9     | Security, incidents, restricted zones, emergency             | ⬜ Planned  |
+| 10    | AI analytics, footfall, crowd monitoring                     | ⬜ Planned  |
+| 11    | Advertising, subscriptions, billing, enterprise APIs         | ⬜ Planned  |
+| 12    | Full testing, security review, production deployment         | ⬜ Planned  |
+
+## Completed in Phase 1–3 foundation
+
+### Repository & infrastructure
+- [x] Monorepo (npm workspaces): `apps/api`, `apps/web`, `apps/mobile`, `packages/shared`
+- [x] Docker Compose: `postgis/postgis:16-3.4` + `redis:7-alpine` with healthchecks
+- [x] Environment-based config (`.env.example`, no secrets committed)
+- [x] GitHub Actions CI workflow (`.github/workflows/ci.yml`)
+
+### API (`apps/api` — NestJS modular monolith)
+- [x] JWT auth: register (creates org + `org_admin`), login, refresh rotation, logout, `/me`
+- [x] bcrypt password hashing, refresh tokens stored as SHA-256 hashes
+- [x] Role → permission model (`packages/shared`) enforced by global guards
+- [x] Tenant isolation: every entity carries `orgId`; all queries JWT-scoped
+- [x] Audit log module (`/audit-logs`) recording sensitive actions
+- [x] Privacy consent records (`POST /auth/consent`) — Act 843 groundwork
+- [x] Organisations + tenant user management (invite, activate/deactivate)
+- [x] Facility → Building → Floor → Space hierarchy CRUD
+- [x] Geofence zones CRUD (outdoor circular + indoor anchor types)
+- [x] PostGIS `ST_DWithin` point-in-zone evaluation (`/geofences/evaluate`, `/batch`)
+- [x] Zone events table + `/zone-events` feed
+- [x] BullMQ queues scaffolded: `geofence-events`, `notifications`, `analytics`, `email`
+- [x] Socket.IO gateway `/events` with org-scoped rooms for live push
+- [x] Global exception filter returning consistent `ApiError` shape
+- [x] Jest unit tests (permissions guard)
+
+### Web command centre (`apps/web` — Next.js + Tailwind)
+- [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
+- [x] Login/register page with session management + token refresh
+- [x] App shell: sidebar navigation, header, role display
+- [x] Pages: Overview dashboard, Facilities, Geofences, Live Events, Users & Roles, Audit Log
+
+### Mobile (`apps/mobile` — Expo + Expo Router)
+- [x] Login/register screens
+- [x] Tab navigation: Home, Map, Parking, Profile
+- [x] Privacy/consent controls screen (grant/revoke location consent)
+- [x] API client with JWT refresh
+
+## Outstanding work
+
+### Phase 3 completion
+- [ ] Geofence event state machine (enter/exit/dwell) in BullMQ worker
+- [ ] Push zone events to WebSocket rooms + mobile push notifications
+- [ ] Polygon geofence evaluation (`polygonGeoJson` currently stored, not evaluated)
+- [ ] Rate limiting on `/geofences/evaluate` endpoints
+
+### Phase 4+
+- [ ] QR code generation/scanning for indoor positioning
+- [ ] BLE/Wi-Fi fingerprinting ingestion endpoints
+- [ ] Navigation graph + routing engine
+- [ ] Parking sessions, vehicles, payments (Paystack/Stripe)
+- [ ] Visitors, staff attendance, assets, tenants, incidents
+- [ ] Footfall analytics, AI crowd monitoring
+- [ ] Subscription billing, enterprise API keys, hardware integrations
+- [ ] Persistent secure token storage on mobile (expo-secure-store)
+- [ ] E2E tests (Playwright / Maestro), load tests
+- [ ] Production deployment pipeline (staging → production)
+
+## Build & test status
+
+| Check                          | Status  |
+| ------------------------------ | ------- |
+| `packages/shared` build        | ✅      |
+| `apps/api` TypeScript build    | ✅      |
+| `apps/api` unit tests          | ✅      |
+| `apps/web` production build    | ✅      |
+| `apps/mobile` typecheck        | ✅      |
+| DB migrations                  | ✅      |
+| Docker compose up              | ✅      |
+
+## Known limitations / simulated integrations
+
+- Indoor QR/BLE/Wi-Fi/UWB positioning: schema supports anchors; ingestion
+  endpoints land in Phase 4.
+- Payment provider: not yet integrated (Phase 6/11).
+- Map rendering: web dashboard lists facilities; interactive maps land in
+  Phase 5.
+- Mobile session persistence is in-memory until `expo-secure-store` is added.
+
+## Next steps
+
+1. Complete Phase 3: BullMQ geofence evaluation worker + WebSocket broadcast.
+2. Phase 4: indoor positioning ingestion (QR scan events, BLE/Wi-Fi beacons).
+3. Add Playwright E2E suite for auth + facility flows.

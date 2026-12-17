@@ -1,0 +1,41 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import configuration from './config/configuration';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { PermissionsGuard } from './common/guards/permissions.guard';
+import { DatabaseModule } from './database/database.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { OrgsModule } from './modules/orgs/orgs.module';
+import { UsersModule } from './modules/users/users.module';
+import { FacilitiesModule } from './modules/facilities/facilities.module';
+import { GeofencesModule } from './modules/geofences/geofences.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { HealthModule } from './modules/health/health.module';
+import { QueueModule } from './queue/queue.module';
+import { EventsGateway } from './events/events.gateway';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration],
+      envFilePath: ['../../.env', '.env'],
+    }),
+    DatabaseModule,
+    AuthModule,
+    OrgsModule,
+    UsersModule,
+    FacilitiesModule,
+    GeofencesModule,
+    AuditModule,
+    HealthModule,
+    QueueModule,
+  ],
+  providers: [
+    EventsGateway,
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: PermissionsGuard },
+  ],
+})
+export class AppModule {}

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: mindseye
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: mindseye_geo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mindseye -d mindseye_geo"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
+    env:
+      DATABASE_URL: postgres://mindseye:ci_password@localhost:5432/mindseye_geo
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-only-secret-not-for-production
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w packages/shared
+      - name: Apply migrations
+        run: npm run migration:run -w apps/api
+      - name: API unit tests
+        run: npm test -w apps/api
+      - name: API build
+        run: npm run build -w apps/api
+      - name: Web build
+        run: npm run build -w apps/web
+      - name: Mobile typecheck
+        run: npx tsc --noEmit -p apps/mobile/tsconfig.json

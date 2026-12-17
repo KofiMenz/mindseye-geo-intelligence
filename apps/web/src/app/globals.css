@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #071b33;
+  --geo: #0879d1;
+  --teal: #16b89a;
+  --cloud: #f5f7fa;
+}

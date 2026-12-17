@@ -1,0 +1,67 @@
+# MindsEYE Geo Intelligence — API
+
+NestJS modular monolith backend. Multi-tenant SaaS API for indoor/outdoor
+geofencing, navigation and location intelligence.
+
+## Stack
+
+- NestJS 10 + TypeScript
+- PostgreSQL 16 + PostGIS (via TypeORM)
+- Redis + BullMQ (background jobs)
+- Socket.IO WebSocket gateway (`/events` namespace, org-scoped rooms)
+- JWT access tokens + rotating refresh tokens (bcrypt-hashed at rest)
+
+## Modules (Phase 1)
+
+| Module       | Responsibility                                                        |
+| ------------ | --------------------------------------------------------------------- |
+| `auth`       | Register (creates org + org_admin), login, refresh, logout, `/me`, consent records |
+| `orgs`       | Organisation profile + tenant-scoped user management (invite, activate/deactivate) |
+| `facilities` | Facility → Building → Floor → Space hierarchy, tenant-scoped CRUD     |
+| `geofences`  | Zone CRUD + PostGIS `ST_DWithin` evaluation (circular outdoor zones) + zone events |
+| `audit`      | Immutable audit log per organisation                                 |
+| `health`     | Liveness probe                                                        |
+| `queue`      | BullMQ queues: `geofence-events`, `notifications`, `analytics`, `email` |
+| `events`     | Socket.IO gateway broadcasting to `org:<id>` rooms                    |
+
+## Tenant isolation
+
+Every tenant-owned entity carries `orgId`. All queries are filtered by the
+`orgId` embedded in the JWT — there is no cross-tenant read path. Platform
+administrators (future) will use a separate guard.
+
+## Privacy (Ghana Data Protection Act 2012 — Act 843)
+
+- `POST /auth/consent` records explicit, versioned consent per purpose
+  (e.g. `location_tracking`, `footfall_analytics`, `marketing`).
+- Location features must check consent before processing. Covert tracking
+  is not implemented anywhere in the platform.
+
+## Scripts
+
+```bash
+npm run start:dev      # tsx watch
+npm run build          # tsc → dist/
+npm test               # jest unit tests
+npm run migration:run  # apply TypeORM migrations
+npm run migration:generate src/migrations/<Name>  # diff entities → migration
+```
+
+## Environment
+
+See root `.env.example`. Required: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`.
+
+## API surface (prefix `/api/v1`)
+
+- `POST /auth/register|login|refresh|logout`, `GET /auth/me`, `POST /auth/consent`
+- `GET|PATCH /org`, `GET|POST /org/users`, `PATCH /org/users/:id/status`
+- `GET|POST /facilities`, `GET|PATCH /facilities/:id`
+- `GET|POST /facilities/:fid/buildings`, `PATCH .../buildings/:id`
+- `GET|POST /facilities/:fid/buildings/:bid/floors`, `PATCH .../floors/:id`
+- `GET|POST /floors/:floorId/spaces`, `POST /floors/:floorId/spaces/bulk`, `PATCH .../spaces/:id`
+- `GET /geofences`, `GET|PATCH|DELETE /geofences/:id`
+- `POST /facilities/:fid/geofences`
+- `POST /geofences/evaluate`, `POST /geofences/evaluate/batch`, `POST /geofences/:id/events`
+- `GET /zone-events`
+- `GET /audit-logs` (requires `audit:read`)
+- `GET /health`

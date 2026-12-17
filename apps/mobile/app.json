@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "MindsEYE Geo",
+    "slug": "mindseye-geo",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "mindseye",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#071B33",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mindseye.geo"
+    },
+    "android": {
+      "package": "com.mindseye.geo",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

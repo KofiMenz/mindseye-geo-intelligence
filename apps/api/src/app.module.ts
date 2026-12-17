@@ -13,7 +13,9 @@ import { GeofencesModule } from './modules/geofences/geofences.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { HealthModule } from './modules/health/health.module';
 import { QueueModule } from './queue/queue.module';
-import { EventsGateway } from './events/events.gateway';
+import { PresenceModule } from './presence/presence.module';
+import { WorkersModule } from './workers/workers.module';
+import { EventsModule } from './events/events.module';
 
 @Module({
   imports: [
@@ -31,9 +33,11 @@ import { EventsGateway } from './events/events.gateway';
     AuditModule,
     HealthModule,
     QueueModule,
+    PresenceModule,
+    WorkersModule,
+    EventsModule,
   ],
   providers: [
-    EventsGateway,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],

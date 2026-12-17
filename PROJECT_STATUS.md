@@ -8,7 +8,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 | ----- | ------------------------------------------------------------ | ----------- |
 | 1     | Foundation: monorepo, DB, auth, tenancy, initial interfaces  | ✅ Complete |
 | 2     | Multi-tenancy, orgs, users, roles, facility management       | ✅ Complete |
-| 3     | Outdoor GPS geofencing + real-time event processing          | 🔶 Partial  |
+| 3     | Outdoor GPS geofencing + real-time event processing          | ✅ Complete |
 | 4     | Indoor positioning (QR/BLE/Wi-Fi, optional UWB)              | ⬜ Planned  |
 | 5     | Indoor & outdoor navigation                                  | ⬜ Planned  |
 | 6     | Smart parking, vehicles, payments                            | ⬜ Planned  |
@@ -39,10 +39,17 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 - [x] Geofence zones CRUD (outdoor circular + indoor anchor types)
 - [x] PostGIS `ST_DWithin` point-in-zone evaluation (`/geofences/evaluate`, `/batch`)
 - [x] Zone events table + `/zone-events` feed
-- [x] BullMQ queues scaffolded: `geofence-events`, `notifications`, `analytics`, `email`
+- [x] BullMQ queues: `geofence-events`, `notifications`, `analytics`, `email`
 - [x] Socket.IO gateway `/events` with org-scoped rooms for live push
 - [x] Global exception filter returning consistent `ApiError` shape
 - [x] Jest unit tests (permissions guard)
+- [x] **Phase 3:** `GeofenceProcessor` BullMQ worker — batched GPS fixes →
+      PostGIS `ST_DWithin` evaluation → Redis presence state → enter/exit/
+      presence `ZoneEvent` rows → WebSocket `zone.event` broadcast
+- [x] `POST /geofences/track` + `/track/batch` async ingestion endpoints
+- [x] `PresenceService` (Redis) tracking per-subject zone membership
+- [x] Verified live: register → facility → zone → evaluate (33m PostGIS hit)
+      → track → enter/exit events persisted and queryable
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -58,11 +65,11 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 
 ## Outstanding work
 
-### Phase 3 completion
-- [ ] Geofence event state machine (enter/exit/dwell) in BullMQ worker
-- [ ] Push zone events to WebSocket rooms + mobile push notifications
-- [ ] Polygon geofence evaluation (`polygonGeoJson` currently stored, not evaluated)
-- [ ] Rate limiting on `/geofences/evaluate` endpoints
+### Phase 3 remaining (polish)
+- [ ] Polygon geofence evaluation (`polygonGeoJson` stored, not yet evaluated)
+- [ ] Rate limiting on `/geofences/evaluate` + `/track` endpoints
+- [ ] Dwell-time events (`minDwellSeconds` honoured in state machine)
+- [ ] Push notifications on zone enter/exit (Expo push / FCM)
 
 ### Phase 4+
 - [ ] QR code generation/scanning for indoor positioning

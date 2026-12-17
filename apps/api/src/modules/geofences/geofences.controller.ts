@@ -20,12 +20,18 @@ import {
   UpdateGeofenceZoneDto,
 } from './geofences.dto';
 import { AuditService } from '../audit/audit.service';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
+import { QUEUE_NAMES } from '../../queue/queue.module';
+import { GeofenceEvaluateJob } from '../../workers/geofence.processor';
 
 @Controller()
 export class GeofencesController {
   constructor(
     private readonly svc: GeofencesService,
     private readonly audit: AuditService,
+    @InjectQueue(QUEUE_NAMES.GEOFENCE_EVENTS)
+    private readonly geofenceQueue: Queue<GeofenceEvaluateJob>,
   ) {}
 
   private orgId(user: AuthenticatedUser): string {
@@ -100,6 +106,42 @@ export class GeofencesController {
   @RequirePermissions('events:read')
   evaluateBatch(@CurrentUser() user: AuthenticatedUser, @Body() dto: EvaluateBatchDto) {
     return this.svc.evaluateBatch(this.orgId(user), dto.points);
+  }
+
+  /**
+   * Enqueue GPS fixes for asynchronous evaluation: PostGIS containment,
+   * enter/exit transition detection (Redis presence state), ZoneEvent
+   * persistence and WebSocket broadcast to the org room.
+   */
+  @Post('geofences/track')
+  @RequirePermissions('events:write')
+  async track(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: EvaluatePointDto,
+  ) {
+    const orgId = this.orgId(user);
+    await this.geofenceQueue.add('evaluate', {
+      orgId,
+      points: [dto],
+    });
+    return { queued: 1 };
+  }
+
+  @Post('geofences/track/batch')
+  @RequirePermissions('events:write')
+  async trackBatch(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: EvaluateBatchDto,
+  ) {
+    const orgId = this.orgId(user);
+    // Chunk to keep job payloads bounded
+    for (let i = 0; i < dto.points.length; i += 100) {
+      await this.geofenceQueue.add('evaluate', {
+        orgId,
+        points: dto.points.slice(i, i + 100),
+      });
+    }
+    return { queued: dto.points.length };
   }
 
   /** Record a presence/entry event for a zone (called after evaluation confirms containment). */

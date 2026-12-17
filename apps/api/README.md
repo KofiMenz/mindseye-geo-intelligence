@@ -61,7 +61,9 @@ See root `.env.example`. Required: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`.
 - `GET|POST /floors/:floorId/spaces`, `POST /floors/:floorId/spaces/bulk`, `PATCH .../spaces/:id`
 - `GET /geofences`, `GET|PATCH|DELETE /geofences/:id`
 - `POST /facilities/:fid/geofences`
-- `POST /geofences/evaluate`, `POST /geofences/evaluate/batch`, `POST /geofences/:id/events`
+- `POST /geofences/evaluate`, `POST /geofences/evaluate/batch` (sync PostGIS evaluation)
+- `POST /geofences/track`, `POST /geofences/track/batch` (async: enter/exit detection → ZoneEvent → WebSocket broadcast)
+- `POST /geofences/:id/events`
 - `GET /zone-events`
 - `GET /audit-logs` (requires `audit:read`)
 - `GET /health`

@@ -20,7 +20,7 @@ import appConfig from '../config/configuration';
           synchronize: !isProd && process.env.DB_SYNCHRONIZE !== 'false',
           migrationsRun: false,
           migrations: [join(__dirname, '..', 'migrations', '*.{ts,js}')],
-          logging: !isProd,
+          logging: !isProd && process.env.DB_LOGGING !== 'false',
         };
       },
     }),

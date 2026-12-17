@@ -44,6 +44,16 @@ jobs:
         run: npm run migration:run -w apps/api
       - name: API unit tests
         run: npm test -w apps/api
+      - name: Create e2e database
+        run: |
+          PGPASSWORD=ci_password psql -h localhost -U mindseye -d mindseye_geo \
+            -c "CREATE DATABASE mindseye_geo_test;"
+          PGPASSWORD=ci_password psql -h localhost -U mindseye -d mindseye_geo_test \
+            -c 'CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS "uuid-ossp";'
+      - name: API e2e tests
+        run: npm run test:e2e -w apps/api
+        env:
+          E2E_DATABASE_URL: postgres://mindseye:ci_password@localhost:5432/mindseye_geo_test
       - name: API build
         run: npm run build -w apps/api
       - name: Web build

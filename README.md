@@ -52,6 +52,26 @@ Roles (`org_admin`, `org_manager`, `facility_manager`, `security_officer`,
 - No covert tracking anywhere in the platform.
 - Audit logs capture sensitive administrative actions per tenant.
 
+## Testing
+
+```bash
+npm test -w apps/api                 # unit tests
+npm run test:e2e -w apps/api         # e2e (needs Postgres+Redis; uses E2E_DATABASE_URL)
+```
+
+## Deployment
+
+Reference production stack:
+
+```bash
+cp .env.example .env   # set POSTGRES_PASSWORD, REDIS_PASSWORD, JWT_SECRET
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+- `apps/api/Dockerfile`, `apps/web/Dockerfile` — multi-stage images (build context: repo root)
+- `.github/workflows/deploy.yml` — builds & pushes images to GHCR on `main`
+- API container runs `migration:run:prod` (compiled-JS migrations) before serving
+
 ## Development phases
 
 See `PROJECT_STATUS.md` for the live phase tracker.

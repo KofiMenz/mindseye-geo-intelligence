@@ -18,6 +18,7 @@ import { Repository } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
 import { ConsentRecord } from '../../database/entities/consent-record.entity';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ROLE_PERMISSIONS } from '@mindseye/shared';
 
 @Controller('auth')
@@ -31,6 +32,7 @@ export class AuthController {
   ) {}
 
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('register')
   async register(@Body() dto: RegisterDto, @Req() req: Request) {
     const result = await this.auth.register(dto, this.deviceLabel(req));
@@ -48,6 +50,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('login')
   async login(@Body() dto: LoginDto, @Req() req: Request) {
     const result = await this.auth.login(dto, this.deviceLabel(req));

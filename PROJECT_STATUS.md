@@ -1,6 +1,6 @@
 # PROJECT STATUS — MindsEYE Geo Intelligence
 
-_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 11 complete_
+_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 12 complete — all phases delivered_
 
 ## Phase tracker
 
@@ -17,7 +17,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 11 complete_
 | 9     | Security, incidents, restricted zones, emergency             | ✅ Core complete |
 | 10    | AI analytics, footfall, crowd monitoring                     | ✅ Core complete |
 | 11    | Advertising, subscriptions, billing, enterprise APIs         | ✅ Core complete |
-| 12    | Full testing, security review, production deployment         | ⬜ Planned  |
+| 12    | Full testing, security review, production deployment         | ✅ Core complete |
 
 ## Completed in Phase 1–3 foundation
 
@@ -173,6 +173,21 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 11 complete_
 - [x] Web `/billing` page (plans, usage bars, invoices, API key manager)
       and `/promotions` page (create form, lifecycle controls, engagement
       stats)
+- [x] **Phase 12 — E2E:** `apps/api/test/app.e2e-spec.ts` — 9 supertest
+      specs booting the full Nest app against a real Postgres+PostGIS test
+      DB: health, auth register/login, facility CRUD, PostGIS zone
+      evaluation, **BullMQ track→ZoneEvent pipeline**, billing plan limits,
+      consent-gated promotion serving (all passing)
+- [x] **Phase 12 — Security:** `helmet` headers on all responses;
+      `@nestjs/throttler` global 300 req/min + strict 10/min on
+      register/login; secrets remain env-only; hashed API keys; consent
+      gates on attendance + marketing
+- [x] **Phase 12 — Deploy:** `apps/api/Dockerfile` + `apps/web/Dockerfile`
+      (multi-stage, monorepo-aware), `docker-compose.prod.yml` (api+web+
+      PostGIS+Redis, secret-checked env, internal DB network),
+      `migration:run:prod` script for compiled-JS migrations,
+      `.github/workflows/deploy.yml` (GHCR image build/push on main)
+- [x] CI now runs e2e suite (creates `mindseye_geo_test` with PostGIS)
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -253,10 +268,14 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 11 complete_
 - [ ] Promotion payout/attribution to tenants, sponsored-placement auctions
 - [ ] Webhook delivery for subscription/payment events
 
-### Phase 12+ backlog
-- [ ] E2E tests (Playwright / Maestro), load tests
-- [ ] Production deployment pipeline (staging → production)
-- [ ] Security review pass (rate limiting, secret rotation, dependency audit)
+### Phase 12 remaining (production hardening)
+- [ ] Playwright browser E2E for the web command centre + Maestro mobile flows
+- [ ] Load testing (k6/artillery) on track/evaluate endpoints
+- [ ] npm audit remediation (33 moderate / 5 high transitive advisories)
+- [ ] Secret rotation runbook, backup/DR plan, uptime monitoring
+- [ ] Deploy workflow needs a real target (VM/K8s) — images build to GHCR,
+      `docker-compose.prod.yml` is the reference stack
+- [ ] Mobile: expo-secure-store session persistence, store listing assets
 
 ## Build & test status
 
@@ -265,6 +284,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 11 complete_
 | `packages/shared` build        | ✅      |
 | `apps/api` TypeScript build    | ✅      |
 | `apps/api` unit tests          | ✅      |
+| `apps/api` e2e tests (9 specs) | ✅      |
 | `apps/web` production build    | ✅      |
 | `apps/mobile` typecheck        | ✅      |
 | DB migrations                  | ✅      |

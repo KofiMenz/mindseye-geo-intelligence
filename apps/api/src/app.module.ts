@@ -15,6 +15,7 @@ import { HealthModule } from './modules/health/health.module';
 import { QueueModule } from './queue/queue.module';
 import { PresenceModule } from './presence/presence.module';
 import { WorkersModule } from './workers/workers.module';
+import { IndoorModule } from './modules/indoor/indoor.module';
 import { EventsModule } from './events/events.module';
 
 @Module({
@@ -30,6 +31,7 @@ import { EventsModule } from './events/events.module';
     UsersModule,
     FacilitiesModule,
     GeofencesModule,
+    IndoorModule,
     AuditModule,
     HealthModule,
     QueueModule,

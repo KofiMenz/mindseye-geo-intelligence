@@ -10,6 +10,7 @@ import { GeofenceZone } from '../database/entities/geofence-zone.entity';
 import { PresenceService } from '../presence/presence.service';
 import { EventsGateway } from '../events/events.gateway';
 import { EvaluatePointDto } from '../modules/geofences/geofences.dto';
+import type { IndoorJob } from '../modules/indoor/indoor.service';
 
 export interface GeofenceEvaluateJob {
   orgId: string;
@@ -37,8 +38,14 @@ export class GeofenceProcessor extends WorkerHost {
     super();
   }
 
-  async process(job: Job<GeofenceEvaluateJob>): Promise<void> {
-    const { orgId, points } = job.data;
+  async process(
+    job: Job<GeofenceEvaluateJob | IndoorJob>,
+  ): Promise<void> {
+    if (job.name === 'indoor') {
+      await this.handleIndoor(job.data as IndoorJob);
+      return;
+    }
+    const { orgId, points } = job.data as GeofenceEvaluateJob;
     for (const point of points) {
       try {
         await this.handlePoint(orgId, point);
@@ -48,6 +55,45 @@ export class GeofenceProcessor extends WorkerHost {
           err instanceof Error ? err.stack : String(err),
         );
       }
+    }
+  }
+
+  /**
+   * Indoor positioning: a set of beacon/QR sightings resolved to anchored
+   * zones upstream. Runs the same presence state machine so enter/exit
+   * semantics match the outdoor pipeline.
+   */
+  private async handleIndoor(job: IndoorJob) {
+    const { orgId, subjectId, facilityId, zoneIds } = job;
+    const { entered, exited } = await this.presence.transition(
+      orgId,
+      `indoor:${subjectId}`,
+      zoneIds,
+    );
+
+    const records: Partial<ZoneEvent>[] = [];
+    const push = (zoneId: string, eventType: 'enter' | 'exit' | 'presence') =>
+      records.push({
+        orgId,
+        facilityId,
+        zoneId,
+        subjectId: `indoor:${subjectId}`,
+        eventType,
+        occurredAt: new Date(),
+      });
+
+    for (const z of entered) push(z, 'enter');
+    for (const z of exited) push(z, 'exit');
+    for (const z of zoneIds) {
+      if (!entered.includes(z)) push(z, 'presence');
+    }
+    if (!records.length) return;
+
+    const saved = await this.zoneEvents.save(
+      records.map((r) => this.zoneEvents.create(r as ZoneEvent)),
+    );
+    for (const event of saved) {
+      this.gateway.broadcast(orgId, 'zone.event', event);
     }
   }
 

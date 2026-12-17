@@ -65,5 +65,8 @@ See root `.env.example`. Required: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`.
 - `POST /geofences/track`, `POST /geofences/track/batch` (async: enter/exit detection → ZoneEvent → WebSocket broadcast)
 - `POST /geofences/:id/events`
 - `GET /zone-events`
+- `GET|POST /facilities/:fid/beacons`, `PATCH|DELETE /beacons/:id` (QR/BLE/Wi-Fi/UWB anchors)
+- `POST /positioning/report` (batch beacon sightings → zone resolution → events)
+- `POST /positioning/qr-checkin`, `GET /positioning/events`
 - `GET /audit-logs` (requires `audit:read`)
 - `GET /health`

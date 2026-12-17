@@ -9,7 +9,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 | 1     | Foundation: monorepo, DB, auth, tenancy, initial interfaces  | ✅ Complete |
 | 2     | Multi-tenancy, orgs, users, roles, facility management       | ✅ Complete |
 | 3     | Outdoor GPS geofencing + real-time event processing          | ✅ Complete |
-| 4     | Indoor positioning (QR/BLE/Wi-Fi, optional UWB)              | ⬜ Planned  |
+| 4     | Indoor positioning (QR/BLE/Wi-Fi, optional UWB)              | ✅ Core complete |
 | 5     | Indoor & outdoor navigation                                  | ⬜ Planned  |
 | 6     | Smart parking, vehicles, payments                            | ⬜ Planned  |
 | 7     | Visitors, staff, asset management                            | ⬜ Planned  |
@@ -50,6 +50,14 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 - [x] `PresenceService` (Redis) tracking per-subject zone membership
 - [x] Verified live: register → facility → zone → evaluate (33m PostGIS hit)
       → track → enter/exit events persisted and queryable
+- [x] **Phase 4:** `positioning_beacons` registry (QR/BLE/Wi-Fi/UWB anchors
+      with floor position + BLE txPower)
+- [x] `positioning_events` immutable sighting log (RSSI, observedAt)
+- [x] `POST /positioning/report` batch ingestion → anchorRef zone resolution
+      → same Redis presence state machine → ZoneEvent + WebSocket broadcast
+- [x] `POST /positioning/qr-checkin` QR payload → anchored zone check-in
+- [x] Verified live: BLE sighting → matched zone → `enter` event for
+      `indoor:phone-001`
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -71,9 +79,11 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 - [ ] Dwell-time events (`minDwellSeconds` honoured in state machine)
 - [ ] Push notifications on zone enter/exit (Expo push / FCM)
 
-### Phase 4+
-- [ ] QR code generation/scanning for indoor positioning
-- [ ] BLE/Wi-Fi fingerprinting ingestion endpoints
+### Phase 4 remaining (polish)
+- [ ] Wi-Fi RTT / UWB fine-ranging (schema ready; hardware integration pending)
+- [ ] RSSI→distance trilateration for position fixes (fingerprinting MVP done)
+- [ ] Beacon battery/health monitoring, zone→beacon auto-provisioning
+- [ ] QR code generation tooling for printed anchors
 - [ ] Navigation graph + routing engine
 - [ ] Parking sessions, vehicles, payments (Paystack/Stripe)
 - [ ] Visitors, staff attendance, assets, tenants, incidents

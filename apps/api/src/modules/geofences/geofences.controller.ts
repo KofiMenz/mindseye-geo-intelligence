@@ -23,7 +23,7 @@ import { AuditService } from '../audit/audit.service';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { QUEUE_NAMES } from '../../queue/queue.module';
-import { GeofenceEvaluateJob } from '../../workers/geofence.processor';
+import type { GeofenceEvaluateJob } from '../../workers/geofence.processor';
 
 @Controller()
 export class GeofencesController {

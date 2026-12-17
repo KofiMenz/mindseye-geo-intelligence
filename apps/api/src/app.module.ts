@@ -23,6 +23,7 @@ import { StaffModule } from './modules/staff/staff.module';
 import { AssetsModule } from './modules/assets/assets.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
 import { SecurityModule } from './modules/security/security.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { EventsModule } from './events/events.module';
 
 @Module({
@@ -46,6 +47,7 @@ import { EventsModule } from './events/events.module';
     AssetsModule,
     CommerceModule,
     SecurityModule,
+    AnalyticsModule,
     AuditModule,
     HealthModule,
     QueueModule,

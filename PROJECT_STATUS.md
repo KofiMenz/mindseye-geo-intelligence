@@ -1,6 +1,6 @@
 # PROJECT STATUS — MindsEYE Geo Intelligence
 
-_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 9 complete_
+_Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 10 complete_
 
 ## Phase tracker
 
@@ -15,7 +15,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 9 complete_
 | 7     | Visitors, staff, asset management                            | ✅ Core complete |
 | 8     | Malls, tenants, exhibitions, events                          | ✅ Core complete |
 | 9     | Security, incidents, restricted zones, emergency             | ✅ Core complete |
-| 10    | AI analytics, footfall, crowd monitoring                     | ⬜ Planned  |
+| 10    | AI analytics, footfall, crowd monitoring                     | ✅ Core complete |
 | 11    | Advertising, subscriptions, billing, enterprise APIs         | ⬜ Planned  |
 | 12    | Full testing, security review, production deployment         | ⬜ Planned  |
 
@@ -129,12 +129,32 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 9 complete_
       security officer)
 - [x] Web `/security` page: incident report/list/detail+notes, status
       workflow, active-alert banner, alert trigger form
+- [x] **Phase 10 — Analytics:** `analytics` module over real `zone_events`,
+      visitors, parking sessions, incidents, alerts, attendance — no new
+      tables needed
+- [x] `GET /analytics/summary` — entries today, on-site counts, open
+      incidents/alerts, live crowd per zone with heuristic crowd risk
+- [x] `GET /analytics/footfall` — hourly/daily buckets with entries, exits,
+      presence ticks, unique subjects (raw SQL `date_trunc` aggregation)
+- [x] `GET /analytics/crowd` — current occupancy per zone + last-hour entry
+      rate → low/medium/high/critical risk
+- [x] `GET /analytics/dwell` — enter→exit pairs per subject/zone via
+      `LEAD()` window → avg dwell seconds per zone
+- [x] `GET /analytics/footfall/export` — CSV export gated by
+      `analytics:export` permission
+- [x] New `analytics:read|export` permissions in shared role map
+- [x] Web `/analytics` page: KPI cards, footfall bar chart, live crowd
+      table, dwell table, facility/range/bucket filters, CSV export
+- [x] Verified live: summary/footfall/crowd/dwell all 200, CSV export
+      returns real rows
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
 - [x] Login/register page with session management + token refresh
 - [x] App shell: sidebar navigation, header, role display
-- [x] Pages: Overview dashboard, Facilities, Geofences, Live Events, Users & Roles, Audit Log
+- [x] Pages: Overview dashboard, Facilities, Geofences, Live Events, Navigate,
+      Parking, Visitors, Staff, Assets, Tenants, Events, Security, Analytics,
+      Users & Roles, Audit Log
 
 ### Mobile (`apps/mobile` — Expo + Expo Router)
 - [x] Login/register screens
@@ -189,9 +209,15 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 9 complete_
 - [ ] Incident SLA timers, escalation rules, post-incident reports
 - [ ] Restricted zones on indoor (QR/BLE) pipeline too
 
-### Phase 10+ backlog
-- [ ] Footfall analytics, AI crowd monitoring
-- [ ] Footfall analytics, AI crowd monitoring
+### Phase 10 remaining (polish)
+- [ ] "AI" features are heuristic (entry-rate thresholds); ML model
+      integration deferred — needs labelled historical data
+- [ ] Scheduled report generation + email delivery (BullMQ job scaffolded,
+      `analytics` queue exists)
+- [ ] Export formats beyond CSV (PDF/PPTX dashboards)
+- [ ] Anomaly detection on footfall series, forecast endpoints
+
+### Phase 11+ backlog
 - [ ] Subscription billing, enterprise API keys, hardware integrations
 - [ ] Persistent secure token storage on mobile (expo-secure-store)
 - [ ] E2E tests (Playwright / Maestro), load tests
@@ -221,9 +247,6 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 9 complete_
 
 ## Next steps
 
-1. Phase 7: visitors (QR check-in), staff attendance, asset tracking.
-2. Phase 8: tenants, exhibitions, events.
-3. Phase 9: incidents, restricted zones, emergency notifications.
-4. Phase 10: footfall analytics on zone events + positioning sightings.
-5. Phase 11: subscriptions/billing + payment gateway integration.
-6. Phase 12: Playwright/Maestro E2E, security review, deploy pipeline.
+1. Phase 11: subscriptions/billing + payment gateway integration,
+   advertising/promotions, enterprise APIs.
+2. Phase 12: Playwright/Maestro E2E, security review, deploy pipeline.

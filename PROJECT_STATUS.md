@@ -10,7 +10,7 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 | 2     | Multi-tenancy, orgs, users, roles, facility management       | ✅ Complete |
 | 3     | Outdoor GPS geofencing + real-time event processing          | ✅ Complete |
 | 4     | Indoor positioning (QR/BLE/Wi-Fi, optional UWB)              | ✅ Core complete |
-| 5     | Indoor & outdoor navigation                                  | ⬜ Planned  |
+| 5     | Indoor & outdoor navigation                                  | ✅ Core complete |
 | 6     | Smart parking, vehicles, payments                            | ⬜ Planned  |
 | 7     | Visitors, staff, asset management                            | ⬜ Planned  |
 | 8     | Malls, tenants, exhibitions, events                          | ⬜ Planned  |
@@ -58,6 +58,14 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 - [x] `POST /positioning/qr-checkin` QR payload → anchored zone check-in
 - [x] Verified live: BLE sighting → matched zone → `enter` event for
       `indoor:phone-001`
+- [x] **Phase 5:** `nav_edges` graph (walk/door/elevator/escalator/stairs/
+      entrance/exit, weighted, bidirectional) over `spaces`
+- [x] `POST /nav/route` — Dijkstra shortest path with step-by-step
+      instructions (verified: Entrance→Food Court, 45m, 5 steps)
+- [x] `POST /nav/route/outdoor` — haversine distance+bearing estimate
+      (road-network routing deferred to Phase 11 provider integration)
+- [x] `GET /facilities/:fid/nav/spaces|edges` for route planners
+- [x] Web `/navigate` page: facility → from/to space → step list
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -84,7 +92,15 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 1 complete_
 - [ ] RSSI→distance trilateration for position fixes (fingerprinting MVP done)
 - [ ] Beacon battery/health monitoring, zone→beacon auto-provisioning
 - [ ] QR code generation tooling for printed anchors
-- [ ] Navigation graph + routing engine
+
+### Phase 5 remaining (polish)
+- [ ] Auto-generated default graphs from floor-plan geometry (GeoJSON → grid graph)
+- [ ] Accessibility routing (step-free preference), multi-floor transition UX
+- [ ] Real road-network outdoor routing (OSRM/GraphHopper/Google provider)
+- [ ] Mobile turn-by-turn UI + live rerouting on position updates
+- [ ] Route sharing / deep links
+
+### Phase 6+ backlog
 - [ ] Parking sessions, vehicles, payments (Paystack/Stripe)
 - [ ] Visitors, staff attendance, assets, tenants, incidents
 - [ ] Footfall analytics, AI crowd monitoring

@@ -9,6 +9,7 @@ const NAV = [
   { href: '/dashboard', label: 'Overview', icon: '◈' },
   { href: '/facilities', label: 'Facilities', icon: '▦' },
   { href: '/geofences', label: 'Geofences', icon: '◎' },
+  { href: '/navigate', label: 'Navigate', icon: '➤' },
   { href: '/zone-events', label: 'Live Events', icon: '≋' },
   { href: '/users', label: 'Users & Roles', icon: '◉' },
   { href: '/audit', label: 'Audit Log', icon: '≡' },

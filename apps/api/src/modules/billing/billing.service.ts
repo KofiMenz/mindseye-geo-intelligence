@@ -219,13 +219,16 @@ export class BillingService implements OnModuleInit {
       providerRef: providerRef ?? null,
     });
 
-    // First payment activates a trialing subscription for its current period.
+    // Payment activates trialing subs and reactivates past_due renewals,
+    // adopting the invoice's billing period.
     const sub = invoice.subscription;
-    if (sub && sub.status === 'trialing') {
+    if (sub && (sub.status === 'trialing' || sub.status === 'past_due')) {
       await this.subscriptions.update(sub.id, {
         status: 'active' as never,
         provider,
         providerRef: providerRef ?? null,
+        currentPeriodStart: invoice.periodStart,
+        currentPeriodEnd: invoice.periodEnd,
       });
     }
     return this.invoices.findOne({ where: { id: invoice.id } });

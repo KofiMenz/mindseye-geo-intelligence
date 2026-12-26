@@ -1,6 +1,16 @@
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
+import { loadSession } from '@/lib/api';
 
 export default function RootLayout() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    void loadSession().finally(() => setReady(true));
+  }, []);
+
+  if (!ready) return null;
+
   return (
     <Stack
       screenOptions={{

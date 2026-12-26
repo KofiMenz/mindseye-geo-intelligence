@@ -92,34 +92,44 @@ export class GeofencesService {
   // ── Evaluation (PostGIS-backed) ───────────────────────────
   /**
    * Evaluate a GPS point against all active outdoor zones of the org.
-   * Uses PostGIS ST_DWithin on a geography expression built from the stored
-   * centre/radius columns.
+   * Uses PostGIS ST_DWithin for circular zones and ST_Contains on
+   * polygonGeoJson for complex outdoor zones.
    */
   async evaluatePoint(orgId: string, point: EvaluatePointDto): Promise<ZoneHit[]> {
-    const facilityFilter = point.facilityId
-      ? 'AND z."facilityId" = $4'
-      : '';
     const params: unknown[] = [orgId, point.latitude, point.longitude];
     if (point.facilityId) params.push(point.facilityId);
 
     const rows = await this.zones.query(
       `
       SELECT z.id AS "zoneId", z.name AS "zoneName", z."facilityId",
-             ST_Distance(
-               ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography,
-               ST_SetSRID(ST_MakePoint(z."centerLongitude", z."centerLatitude"), 4326)::geography
-             ) AS "distanceMeters"
+             CASE WHEN z."centerLatitude" IS NOT NULL AND z."centerLongitude" IS NOT NULL
+                  THEN ST_Distance(
+                    ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography,
+                    ST_SetSRID(ST_MakePoint(z."centerLongitude", z."centerLatitude"), 4326)::geography
+                  )
+                  ELSE NULL END AS "distanceMeters"
       FROM geofence_zones z
       WHERE z."orgId" = $1
         AND z."isActive" = true
-        AND z."centerLatitude" IS NOT NULL
-        AND z."centerLongitude" IS NOT NULL
-        AND z."radiusMeters" IS NOT NULL
-        ${facilityFilter}
-        AND ST_DWithin(
-          ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography,
-          ST_SetSRID(ST_MakePoint(z."centerLongitude", z."centerLatitude"), 4326)::geography,
-          z."radiusMeters"
+        ${point.facilityId ? 'AND z."facilityId" = $4' : ''}
+        AND (
+          (
+            z."centerLatitude" IS NOT NULL
+            AND z."centerLongitude" IS NOT NULL
+            AND z."radiusMeters" IS NOT NULL
+            AND ST_DWithin(
+              ST_SetSRID(ST_MakePoint($3, $2), 4326)::geography,
+              ST_SetSRID(ST_MakePoint(z."centerLongitude", z."centerLatitude"), 4326)::geography,
+              z."radiusMeters"
+            )
+          )
+          OR (
+            z."polygonGeoJson" IS NOT NULL
+            AND ST_Contains(
+              ST_SetSRID(ST_GeomFromGeoJSON(z."polygonGeoJson"::text), 4326),
+              ST_SetSRID(ST_MakePoint($3, $2), 4326)
+            )
+          )
         )
       `,
       params,

@@ -188,6 +188,22 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 12 complete — all phases 
       `migration:run:prod` script for compiled-JS migrations,
       `.github/workflows/deploy.yml` (GHCR image build/push on main)
 - [x] CI now runs e2e suite (creates `mindseye_geo_test` with PostGIS)
+- [x] **Completion pass — enterprise auth:** `JwtAuthGuard` accepts
+      `x-api-key` on ALL endpoints; key scopes act as permissions
+      (verified: `analytics:read` key → `/analytics/summary` 200,
+      facilities write → 403, no auth → 401)
+- [x] **Completion pass — recurring billing:** `BillingProcessor`
+      BullMQ repeatable job (hourly) — expired active/trialing subs →
+      `past_due` + renewal invoice; paying it reactivates and adopts the
+      new period
+- [x] **Completion pass — polygon geofences:** `evaluatePoint` now also
+      matches `polygonGeoJson` via `ST_Contains` (verified: PolyZone hit,
+      `distanceMeters: null`)
+- [x] **Completion pass — mobile sessions:** `expo-secure-store`
+      persistence (Keychain/Keystore), `loadSession()` hydration in root
+      layout; typecheck clean
+- [x] **Completion pass — deps:** `npm audit fix` applied safe updates;
+      remaining advisories need breaking majors (next 14→16, Nest 10→12)
 
 ### Web command centre (`apps/web` — Next.js + Tailwind)
 - [x] Brand system: Midnight Navy `#071B33`, Geo Blue `#0879D1`, Intelligence Teal `#16B89A`, Cloud White `#F5F7FA`
@@ -261,21 +277,29 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 12 complete — all phases 
 ### Phase 11 remaining (polish)
 - [ ] Live payment gateway (Paystack/MTN MoMo/Stripe) — invoice settle
       endpoint accepts provider refs but does not charge yet
-- [ ] Recurring billing cycle (period rollover job, dunning/past_due)
 - [ ] Proration on mid-cycle plan changes
-- [ ] API-key-authenticated access to data endpoints (currently only
-      `/enterprise/whoami` accepts `x-api-key`)
+- [x] API-key-authenticated access to data endpoints (any endpoint accepts
+      `x-api-key`; scopes enforced as permissions)
+- [x] Recurring billing cycle (hourly BullMQ renewal job → past_due +
+      renewal invoice; payment reactivates)
 - [ ] Promotion payout/attribution to tenants, sponsored-placement auctions
 - [ ] Webhook delivery for subscription/payment events
 
 ### Phase 12 remaining (production hardening)
+- [x] ~~API-key-authenticated access to data endpoints~~ — done: any
+      endpoint accepts `x-api-key`, scopes enforced as permissions
+- [x] ~~Recurring billing cycle~~ — hourly BullMQ renewal job live
+- [ ] Polygon geofence *editing* UX on web (evaluation works; no draw tool)
 - [ ] Playwright browser E2E for the web command centre + Maestro mobile flows
 - [ ] Load testing (k6/artillery) on track/evaluate endpoints
-- [ ] npm audit remediation (33 moderate / 5 high transitive advisories)
+- [ ] Breaking dep upgrades for remaining audit advisories:
+      next 14→16 (critical RCE/image-optimizer CVEs), Nest 10→12,
+      typeorm major — plan a dedicated upgrade sprint
+- [ ] Live payment gateway charge path (Paystack/MTN MoMo/Stripe)
 - [ ] Secret rotation runbook, backup/DR plan, uptime monitoring
 - [ ] Deploy workflow needs a real target (VM/K8s) — images build to GHCR,
       `docker-compose.prod.yml` is the reference stack
-- [ ] Mobile: expo-secure-store session persistence, store listing assets
+- [ ] Mobile: store listing assets, EAS build profiles
 
 ## Build & test status
 

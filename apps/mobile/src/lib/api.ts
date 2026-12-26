@@ -1,3 +1,5 @@
+import * as SecureStore from 'expo-secure-store';
+
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4200';
 const TOKEN_KEY = 'mindseye.session';
 
@@ -15,21 +17,36 @@ export interface Session {
   };
 }
 
-// React Native has no localStorage; use a tiny in-memory + AsyncStorage-free
-// store backed by expo-secure-store in later phases. For Phase 1 we persist
-// via a simple module-level cache and re-login on cold start.
+// Session lives in memory for synchronous access and is persisted to the
+// platform keystore (iOS Keychain / Android Keystore) via expo-secure-store.
 let memorySession: Session | null = null;
+let hydrated = false;
 
 export function getSession(): Session | null {
   return memorySession;
 }
 
+/** Call once at app start (root layout) to restore the persisted session. */
+export async function loadSession(): Promise<Session | null> {
+  if (hydrated) return memorySession;
+  hydrated = true;
+  try {
+    const raw = await SecureStore.getItemAsync(TOKEN_KEY);
+    if (raw) memorySession = JSON.parse(raw) as Session;
+  } catch {
+    memorySession = null;
+  }
+  return memorySession;
+}
+
 export function setSession(session: Session) {
   memorySession = session;
+  void SecureStore.setItemAsync(TOKEN_KEY, JSON.stringify(session)).catch(() => {});
 }
 
 export function clearSession() {
   memorySession = null;
+  void SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
 }
 
 export class ApiError extends Error {

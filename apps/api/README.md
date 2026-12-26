@@ -42,6 +42,11 @@ Every tenant-owned entity carries `orgId`. All queries are filtered by the
 `orgId` embedded in the JWT — there is no cross-tenant read path. Platform
 administrators (future) will use a separate guard.
 
+**Machine auth:** any endpoint also accepts an `x-api-key` header instead of
+a Bearer token. The key's `scopes` are enforced as permissions, so a key with
+`["analytics:read"]` can call analytics endpoints but gets 403 elsewhere.
+Manage keys via `/enterprise/keys`; introspect with `GET /enterprise/whoami`.
+
 ## Privacy (Ghana Data Protection Act 2012 — Act 843)
 
 - `POST /auth/consent` records explicit, versioned consent per purpose

@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ApiKey } from './database/entities/api-key.entity';
 import configuration from './config/configuration';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { PermissionsGuard } from './common/guards/permissions.guard';
@@ -39,6 +41,8 @@ import { EventsModule } from './events/events.module';
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
     DatabaseModule,
+    // ApiKey repo is needed by the global JwtAuthGuard for x-api-key auth.
+    TypeOrmModule.forFeature([ApiKey]),
     AuthModule,
     OrgsModule,
     UsersModule,

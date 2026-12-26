@@ -8,6 +8,7 @@ export const QUEUE_NAMES = {
   NOTIFICATIONS: 'notifications',
   ANALYTICS: 'analytics',
   EMAIL: 'email',
+  BILLING: 'billing',
 } as const;
 
 @Global()
@@ -36,6 +37,7 @@ export const QUEUE_NAMES = {
       { name: QUEUE_NAMES.NOTIFICATIONS },
       { name: QUEUE_NAMES.ANALYTICS },
       { name: QUEUE_NAMES.EMAIL },
+      { name: QUEUE_NAMES.BILLING },
     ),
   ],
   exports: [BullModule],

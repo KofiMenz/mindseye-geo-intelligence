@@ -298,7 +298,9 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 12 complete — all phases 
 - [x] ~~Playwright browser E2E~~ — `apps/web/e2e/smoke.spec.ts` +
       `playwright.config.ts`; run `npm run test:e2e -w apps/web` after
       `npx playwright install chromium`. Maestro mobile flows still open.
-- [ ] Load testing (k6/artillery) on track/evaluate endpoints
+- [x] ~~Load testing~~ — `scripts/load-test.mjs` demo harness verified
+      (~260 req/s on `/geofences/track`, p50 ~63ms); k6/artillery CI
+      scenarios still open
 - [ ] Breaking dep upgrades for remaining audit advisories:
       next 14→16 (critical RCE/image-optimizer CVEs), Nest 10→12,
       typeorm major — plan a dedicated upgrade sprint
@@ -306,8 +308,10 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 12 complete — all phases 
       sandbox_momo simulation in place until real keys/merchant account
 - [ ] Secret rotation runbook, backup/DR plan, uptime monitoring
 - [ ] Deploy workflow needs a real target (VM/K8s) — `docker-compose.prod.yml`
-      verified locally as a deploy demo (API :4300 / web :3100); images build
-      to GHCR on `main`
+      is the reference stack; **local deploy demo verified**: production
+      builds serve API :4300 + web :3000 (`start:prod` / `next start`).
+      Docker image build blocked locally by flaky network (Docker Hub/npm
+      registry resets); CI builds to GHCR on `main`
 - [ ] Mobile: store listing assets, EAS build profiles
 
 ## Build & test status

@@ -7,6 +7,10 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
+import { randomBytes } from 'crypto';
+import { QUEUE_NAMES } from '../../queue/queue.module';
 import {
   Subscription,
   SubscriptionInvoice,
@@ -75,6 +79,8 @@ export class BillingService implements OnModuleInit {
     @InjectRepository(GeofenceZone)
     private readonly zones: Repository<GeofenceZone>,
     private readonly dataSource: DataSource,
+    @InjectQueue(QUEUE_NAMES.BILLING)
+    private readonly billingQueue: Queue,
   ) {}
 
   async onModuleInit() {
@@ -198,9 +204,13 @@ export class BillingService implements OnModuleInit {
   }
 
   /**
-   * Record payment for an invoice. Live gateway integration (Paystack/MTN MoMo)
-   * is deferred — this validates the provider reference and settles the invoice,
-   * activating the subscription when it was trialing.
+   * Record payment for an invoice.
+   *
+   * Provider 'sandbox_momo' simulates an async mobile-money charge: a
+   * provider reference is issued immediately, a "prompt" is sent to the
+   * payer, and a delayed BullMQ job settles the invoice ~8s later — the
+   * same shape a real MoMo/Paystack callback integration will have.
+   * Any other provider value settles immediately (manual/bank transfer).
    */
   async payInvoice(orgId: string, invoiceId: string, provider = 'manual', providerRef?: string) {
     const invoice = await this.invoices.findOne({
@@ -210,6 +220,31 @@ export class BillingService implements OnModuleInit {
     if (!invoice) throw new NotFoundException('Invoice not found');
     if (invoice.status === 'paid') throw new BadRequestException('Invoice already paid');
     if (invoice.status === 'void') throw new BadRequestException('Invoice is void');
+
+    if (provider === 'sandbox_momo') {
+      const ref = providerRef ?? `SANDBOX-${randomBytes(4).toString('hex').toUpperCase()}`;
+      await this.billingQueue.add(
+        'settle-invoice',
+        { invoiceId: invoice.id, provider, providerRef: ref },
+        { delay: 8_000, removeOnComplete: 20, removeOnFail: 50 },
+      );
+      return { ...invoice, paymentStatus: 'processing', providerRef: ref };
+    }
+
+    return this.settleInvoice(invoice.id, provider, providerRef);
+  }
+
+  /**
+   * Settle an open invoice as paid (called directly for manual payments and
+   * by the billing worker for simulated/real provider callbacks).
+   */
+  async settleInvoice(invoiceId: string, provider: string, providerRef?: string) {
+    const invoice = await this.invoices.findOne({
+      where: { id: invoiceId },
+      relations: { subscription: true },
+    });
+    if (!invoice) throw new NotFoundException('Invoice not found');
+    if (invoice.status !== 'open') return invoice;
 
     const now = new Date();
     await this.invoices.update(invoice.id, {

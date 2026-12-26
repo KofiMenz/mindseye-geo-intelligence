@@ -11,6 +11,7 @@ import { QUEUE_NAMES } from '../queue/queue.module';
 import { GeofencesModule } from '../modules/geofences/geofences.module';
 import { EventsModule } from '../events/events.module';
 import { SecurityModule } from '../modules/security/security.module';
+import { BillingModule } from '../modules/billing/billing.module';
 import { GeofenceProcessor } from './geofence.processor';
 import { BillingProcessor } from './billing.processor';
 
@@ -21,6 +22,7 @@ import { BillingProcessor } from './billing.processor';
     GeofencesModule,
     EventsModule,
     SecurityModule,
+    BillingModule,
   ],
   providers: [GeofenceProcessor, BillingProcessor],
 })

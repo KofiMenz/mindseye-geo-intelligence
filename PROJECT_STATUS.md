@@ -275,8 +275,12 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 12 complete — all phases 
 - [ ] Anomaly detection on footfall series, forecast endpoints
 
 ### Phase 11 remaining (polish)
-- [ ] Live payment gateway (Paystack/MTN MoMo/Stripe) — invoice settle
-      endpoint accepts provider refs but does not charge yet
+- [ ] Live payment gateway (Paystack/MTN MoMo/Stripe) — **simulated until
+      keys arrive**: `provider: 'sandbox_momo'` on `POST /billing/invoices/:id/pay`
+      issues a `SANDBOX-*` ref and settles via a delayed BullMQ `settle-invoice`
+      job (~8s), mirroring a real async MoMo callback. Web billing page has a
+      "Pay via MoMo (demo)" button. Verified end-to-end (invoice → paid,
+      trialing sub → active).
 - [ ] Proration on mid-cycle plan changes
 - [x] API-key-authenticated access to data endpoints (any endpoint accepts
       `x-api-key`; scopes enforced as permissions)
@@ -289,16 +293,21 @@ _Owner: MindsEYE Cr8tive Ltd. · Last updated: Phase 12 complete — all phases 
 - [x] ~~API-key-authenticated access to data endpoints~~ — done: any
       endpoint accepts `x-api-key`, scopes enforced as permissions
 - [x] ~~Recurring billing cycle~~ — hourly BullMQ renewal job live
-- [ ] Polygon geofence *editing* UX on web (evaluation works; no draw tool)
-- [ ] Playwright browser E2E for the web command centre + Maestro mobile flows
+- [x] ~~Polygon geofence editing UX~~ — demo draw tool on `/geofences`
+      (click-to-add vertices on an SVG canvas → `polygonGeoJson`)
+- [x] ~~Playwright browser E2E~~ — `apps/web/e2e/smoke.spec.ts` +
+      `playwright.config.ts`; run `npm run test:e2e -w apps/web` after
+      `npx playwright install chromium`. Maestro mobile flows still open.
 - [ ] Load testing (k6/artillery) on track/evaluate endpoints
 - [ ] Breaking dep upgrades for remaining audit advisories:
       next 14→16 (critical RCE/image-optimizer CVEs), Nest 10→12,
       typeorm major — plan a dedicated upgrade sprint
-- [ ] Live payment gateway charge path (Paystack/MTN MoMo/Stripe)
+- [ ] Live payment gateway charge path (Paystack/MTN MoMo/Stripe) —
+      sandbox_momo simulation in place until real keys/merchant account
 - [ ] Secret rotation runbook, backup/DR plan, uptime monitoring
-- [ ] Deploy workflow needs a real target (VM/K8s) — images build to GHCR,
-      `docker-compose.prod.yml` is the reference stack
+- [ ] Deploy workflow needs a real target (VM/K8s) — `docker-compose.prod.yml`
+      verified locally as a deploy demo (API :4300 / web :3100); images build
+      to GHCR on `main`
 - [ ] Mobile: store listing assets, EAS build profiles
 
 ## Build & test status

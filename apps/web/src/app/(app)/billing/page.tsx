@@ -283,20 +283,37 @@ export default function BillingPage() {
                 </td>
                 <td className="px-5 py-2 text-right">
                   {inv.status === 'open' && (
-                    <button
-                      className="text-xs font-medium text-geo hover:underline"
-                      onClick={() =>
-                        act(
-                          () =>
-                            api.post(`/billing/invoices/${inv.id}/pay`, {
-                              provider: 'manual',
-                            }),
-                          'Invoice paid — subscription activated.',
-                        )
-                      }
-                    >
-                      Mark paid
-                    </button>
+                    <div className="flex justify-end gap-3">
+                      <button
+                        className="text-xs font-medium text-navy-400 hover:underline"
+                        title="Record a manual/bank payment"
+                        onClick={() =>
+                          act(
+                            () =>
+                              api.post(`/billing/invoices/${inv.id}/pay`, {
+                                provider: 'manual',
+                              }),
+                            'Invoice paid — subscription activated.',
+                          )
+                        }
+                      >
+                        Mark paid
+                      </button>
+                      <button
+                        className="text-xs font-semibold text-teal-dark hover:underline"
+                        title="Simulated MTN MoMo charge — settles in ~8s (demo)"
+                        onClick={() =>
+                          act(async () => {
+                            await api.post(`/billing/invoices/${inv.id}/pay`, {
+                              provider: 'sandbox_momo',
+                            });
+                            setTimeout(() => void load(), 10_000);
+                          }, 'MoMo prompt sent — invoice settles automatically in ~8s (simulated).')
+                        }
+                      >
+                        Pay via MoMo (demo)
+                      </button>
+                    </div>
                   )}
                 </td>
               </tr>

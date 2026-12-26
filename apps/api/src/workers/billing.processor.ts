@@ -9,6 +9,7 @@ import {
   SubscriptionInvoice,
 } from '../database/entities/billing.entity';
 import { QUEUE_NAMES } from '../queue/queue.module';
+import { BillingService } from '../modules/billing/billing.service';
 
 const RENEWAL_JOB = 'renewal-cycle';
 const EVERY_HOUR = 60 * 60 * 1000;
@@ -29,6 +30,7 @@ export class BillingProcessor extends WorkerHost implements OnModuleInit {
     private readonly subscriptions: Repository<Subscription>,
     @InjectRepository(SubscriptionInvoice)
     private readonly invoices: Repository<SubscriptionInvoice>,
+    private readonly billing: BillingService,
   ) {
     super();
   }
@@ -46,7 +48,20 @@ export class BillingProcessor extends WorkerHost implements OnModuleInit {
     );
   }
 
-  async process(job: { name: string }): Promise<void> {
+  async process(job: {
+    name: string;
+    data?: { invoiceId?: string; provider?: string; providerRef?: string };
+  }): Promise<void> {
+    // Simulated/async provider callback — settles a pending invoice.
+    if (job.name === 'settle-invoice' && job.data?.invoiceId) {
+      await this.billing.settleInvoice(
+        job.data.invoiceId,
+        job.data.provider ?? 'sandbox_momo',
+        job.data.providerRef,
+      );
+      this.logger.log(`Settled invoice ${job.data.invoiceId} via ${job.data.provider}`);
+      return;
+    }
     if (job.name !== RENEWAL_JOB) return;
     await this.runRenewalCycle();
   }

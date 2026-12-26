@@ -38,6 +38,32 @@ export default function GeofencesPage() {
     radiusMeters: '100',
   });
   const [saving, setSaving] = useState(false);
+  const [drawMode, setDrawMode] = useState(false);
+  const [points, setPoints] = useState<{ lat: number; lng: number }[]>([]);
+
+  // Fixed ~1km demo canvas centred on Accra; equirectangular projection.
+  const CANVAS_W = 640;
+  const CANVAS_H = 400;
+  const CENTER = { lat: 5.6037, lng: -0.1870 };
+  const LAT_SPAN = 0.009;
+  const LNG_SPAN = 0.012;
+
+  const toXY = (lat: number, lng: number) => ({
+    x: ((lng - (CENTER.lng - LNG_SPAN / 2)) / LNG_SPAN) * CANVAS_W,
+    y: (1 - (lat - (CENTER.lat - LAT_SPAN / 2)) / LAT_SPAN) * CANVAS_H,
+  });
+  const toLatLng = (x: number, y: number) => ({
+    lat: CENTER.lat - LAT_SPAN / 2 + (1 - y / CANVAS_H) * LAT_SPAN,
+    lng: CENTER.lng - LNG_SPAN / 2 + (x / CANVAS_W) * LNG_SPAN,
+  });
+  const polygonGeoJson = points.length >= 3
+    ? {
+        type: 'Polygon',
+        coordinates: [
+          [...points.map((p) => [p.lng, p.lat]), [points[0].lng, points[0].lat]],
+        ],
+      }
+    : null;
 
   const load = useCallback(async () => {
     try {
@@ -71,8 +97,11 @@ export default function GeofencesPage() {
         centerLatitude: form.centerLatitude ? Number(form.centerLatitude) : undefined,
         centerLongitude: form.centerLongitude ? Number(form.centerLongitude) : undefined,
         radiusMeters: form.radiusMeters ? Number(form.radiusMeters) : undefined,
+        ...(drawMode && polygonGeoJson ? { polygonGeoJson } : {}),
       });
       setShowForm(false);
+      setDrawMode(false);
+      setPoints([]);
       setForm((s) => ({ ...s, name: '', centerLatitude: '', centerLongitude: '' }));
       await load();
     } catch (err) {
@@ -117,15 +146,60 @@ export default function GeofencesPage() {
           </select>
           {form.zoneType === 'outdoor_gps' || form.zoneType === 'mixed' ? (
             <>
-              <input className={input} placeholder="Latitude" value={form.centerLatitude}
-                onChange={(e) => setForm({ ...form, centerLatitude: e.target.value })} />
-              <input className={input} placeholder="Longitude" value={form.centerLongitude}
-                onChange={(e) => setForm({ ...form, centerLongitude: e.target.value })} />
-              <input className={input} placeholder="Radius (metres)" value={form.radiusMeters}
-                onChange={(e) => setForm({ ...form, radiusMeters: e.target.value })} />
+              <button
+                type="button"
+                onClick={() => { setDrawMode(!drawMode); setPoints([]); }}
+                className={`rounded-lg border px-3 py-2 text-xs font-semibold md:col-span-3 md:w-56 ${drawMode ? 'border-geo bg-geo/10 text-geo-dark' : 'border-navy-100 text-navy-500 hover:border-geo'}`}
+              >
+                {drawMode ? 'Using drawn polygon — click to switch back' : 'Draw polygon on map (demo)'}
+              </button>
+              {drawMode ? (
+                <div className="space-y-2 md:col-span-3">
+                  <svg
+                    viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
+                    className="w-full cursor-crosshair rounded-lg border border-navy-100 bg-cloud"
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const x = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
+                      const y = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
+                      setPoints((p) => [...p, toLatLng(x, y)]);
+                    }}
+                  >
+                    {Array.from({ length: 9 }, (_, i) => (
+                      <line key={`v${i}`} x1={(CANVAS_W / 8) * i} y1={0} x2={(CANVAS_W / 8) * i} y2={CANVAS_H} stroke="#e2e8f0" strokeWidth="1" />
+                    ))}
+                    {Array.from({ length: 6 }, (_, i) => (
+                      <line key={`h${i}`} x1={0} y1={(CANVAS_H / 5) * i} x2={CANVAS_W} y2={(CANVAS_H / 5) * i} stroke="#e2e8f0" strokeWidth="1" />
+                    ))}
+                    {polygonGeoJson && (
+                      <polygon
+                        points={points.map((p) => { const xy = toXY(p.lat, p.lng); return `${xy.x},${xy.y}`; }).join(' ')}
+                        fill="rgba(8,121,209,0.15)" stroke="#0879D1" strokeWidth="2"
+                      />
+                    )}
+                    {points.map((p, i) => {
+                      const xy = toXY(p.lat, p.lng);
+                      return <circle key={i} cx={xy.x} cy={xy.y} r="5" fill="#16B89A" stroke="#fff" strokeWidth="2" />;
+                    })}
+                  </svg>
+                  <div className="flex items-center gap-3 text-xs text-navy-500">
+                    <span>{points.length} point{points.length === 1 ? '' : 's'} — click to add vertices (min 3)</span>
+                    <button type="button" onClick={() => setPoints((p) => p.slice(0, -1))} className="font-semibold text-red-500 hover:underline">Undo</button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <input className={input} placeholder="Latitude" value={form.centerLatitude}
+                    onChange={(e) => setForm({ ...form, centerLatitude: e.target.value })} />
+                  <input className={input} placeholder="Longitude" value={form.centerLongitude}
+                    onChange={(e) => setForm({ ...form, centerLongitude: e.target.value })} />
+                  <input className={input} placeholder="Radius (metres)" value={form.radiusMeters}
+                    onChange={(e) => setForm({ ...form, radiusMeters: e.target.value })} />
+                </>
+              )}
             </>
           ) : null}
-          <button disabled={saving} className="rounded-lg bg-teal px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 md:col-span-3 md:w-40">
+          <button disabled={saving || (drawMode && !polygonGeoJson)} className="rounded-lg bg-teal px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 md:col-span-3 md:w-40">
             {saving ? 'Creating…' : 'Create zone'}
           </button>
         </form>

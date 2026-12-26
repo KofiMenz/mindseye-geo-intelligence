@@ -4,6 +4,9 @@
 
 FROM node:20-alpine AS build
 WORKDIR /app
+# NEXT_PUBLIC_* vars are inlined at build time — pass the API URL here.
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/

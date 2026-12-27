@@ -21,6 +21,15 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "a4a9aa2d-8c28-423d-b9bc-8e26ed4e87d9"
+      }
+    },
+    "owner": "mindseyecr8"
   }
 }

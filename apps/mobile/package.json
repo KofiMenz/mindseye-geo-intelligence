@@ -26,6 +26,7 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@types/react": "~18.3.12",
+    "eas-cli": "^28.5.0",
     "typescript": "^5.5.4"
   }
 }
